@@ -13,7 +13,7 @@ lean_lib BuildInfo where
 
 /-- Test modules (driven by Test/Main.lean). -/
 lean_lib CatdocArgueTests where
-  roots := #[`Test.JsonTest, `Test.DecodeTest]
+  roots := #[`Test.Build, `Test.JsonTest, `Test.DecodeTest, `Test.ErrorTest, `Test.WellFormedTest]
 
 /-- Not a default target: needs the generated BuildInfo. Build via scripts/build-exe.sh. -/
 lean_exe «catdoc-argue» where

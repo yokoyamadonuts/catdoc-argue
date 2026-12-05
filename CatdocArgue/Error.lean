@@ -1,0 +1,34 @@
+/-! # 入力の整い方の誤り
+
+`AError.message` が文言の正本である。README の「誤りの文言」の表は、`Test/ErrorTest.lean` が
+1行ずつ突き合わせる。 -/
+
+namespace CatdocArgue
+
+inductive AError
+  /-- 同じ種(`Claim`、`Support`、`Objection`、`Reply`)の中で、ID が2回以上使われている。 -/
+  | duplicateId (kind : String) (id : String)
+  | undefinedClaim (owner id : String)
+  | undefinedSupport (owner id : String)
+  | undefinedObjection (owner id : String)
+  | missingLocation (id : String)
+  | paperRefersToProposal (owner id : String)
+  | noPremises (support : String)
+  | dischargesNonSupposition (support claim : String)
+  | aimNotObjectionPremise (reply claim : String)
+  | tooManySuppositions (n : Nat)
+  deriving Repr, DecidableEq
+
+def AError.message : AError → String
+  | .duplicateId k i => s!"{k} '{i}' is defined more than once"
+  | .undefinedClaim o i => s!"'{o}' refers to undefined claim '{i}'"
+  | .undefinedSupport o i => s!"'{o}' refers to undefined support '{i}'"
+  | .undefinedObjection o i => s!"'{o}' refers to undefined objection '{i}'"
+  | .missingLocation i => s!"'{i}' comes from the paper but has an empty location"
+  | .paperRefersToProposal o i => s!"'{o}' comes from the paper but refers to the proposal '{i}'"
+  | .noPremises s => s!"Support '{s}' has no premises"
+  | .dischargesNonSupposition s c => s!"Support '{s}' discharges '{c}', which is not a supposition"
+  | .aimNotObjectionPremise r c => s!"Reply '{r}' aims at '{c}', which is not a premise of its objection"
+  | .tooManySuppositions n => s!"The argument has {n} suppositions; at most 16 are supported"
+
+end CatdocArgue
