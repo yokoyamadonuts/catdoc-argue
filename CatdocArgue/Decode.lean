@@ -175,4 +175,28 @@ def decodeArgument (s : String) : Except String Argument :=
   | .error e => .error s!"invalid JSON: {e}"
   | .ok j => Decode.argument j
 
+/-- 入力が求めること:論証の検査か、型の一覧か。 -/
+inductive Request
+  | check (a : Argument)
+  | schemes
+
+namespace Decode
+
+/-- `{"request":"schemes"}` なら型の一覧。ほかのキーは読まない。`request` がない(か `null`)なら論証。 -/
+def request (j : Json) : D Request :=
+  match j with
+  | .obj fs =>
+    match optField? fs "request" with
+    | none => .check <$> argument j
+    | some (.str "schemes") => .ok .schemes
+    | some _ => fail "request" "expected schemes"
+  | _ => .check <$> argument j
+
+end Decode
+
+def decodeRequest (s : String) : Except String Request :=
+  match Json.parse s with
+  | .error e => .error s!"invalid JSON: {e}"
+  | .ok j => Decode.request j
+
 end CatdocArgue

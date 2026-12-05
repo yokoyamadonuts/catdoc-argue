@@ -33,6 +33,10 @@ import CatdocArgue
 #print axioms CatdocArgue.conclusionOnly_nodup
 #print axioms CatdocArgue.alternatives_length_le
 #print axioms CatdocArgue.argue_errors_eq_nil_iff
+-- 計画2:論証の型(Task 1)
+#print axioms CatdocArgue.Scheme.wellFormed_iff
+#print axioms CatdocArgue.builtinSchemes_wellFormed
+#print axioms CatdocArgue.builtinSchemes_ids_nodup
 
 /-! 3つの固定の主張を、ライブラリの外でもう一度書く。ここの `example` は、定理の型とこの主張が
 定義の展開で一致するかを型検査する。`runBytes` とその定理を一緒に書き換えても、中身が変われば
@@ -43,8 +47,9 @@ example : run = argueJson := run_eq_argueJson
 
 open CatdocArgue in
 example : argueJson = fun s =>
-    match decodeArgument s with
-    | .ok a => encodeReport (argue a)
+    match decodeRequest s with
+    | .ok (.check a) => encodeReport (argue a)
+    | .ok .schemes => encodeSchemes builtinSchemes
     | .error e => encodeError e := argueJson_eq
 
 open CatdocArgue in

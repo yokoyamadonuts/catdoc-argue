@@ -1,5 +1,6 @@
 import CatdocArgue.Json
 import CatdocArgue.Report
+import CatdocArgue.Scheme
 
 /-! Encoding `Report` as the output JSON (keys sorted, no whitespace). -/
 
@@ -43,5 +44,21 @@ def encodeReport (r : Report) : String :=
 /-- `{"error":"<reason>"}`, compressed: the output when the input cannot be read. -/
 def encodeError (e : String) : String :=
   (Json.mkObj [("error", Json.str e)]).compress
+
+def encodeSRole (r : SRole) : Json :=
+  Json.mkObj [("id", .str r.id), ("label", .str r.label),
+    ("role", match r.role with | some k => .str k.name | none => .null)]
+
+def encodeSArrow (f : SArrow) : Json :=
+  Json.mkObj [("id", .str f.id), ("label", .str f.label), ("premises", strArr f.premises),
+    ("conclusion", .str f.conclusion), ("discharges", strArr f.discharges)]
+
+def encodeScheme (s : Scheme) : Json :=
+  Json.mkObj [("id", .str s.id), ("name", .str s.name), ("description", .str s.description),
+    ("roles", .arr (s.roles.map encodeSRole).toArray), ("arrows", .arr (s.arrows.map encodeSArrow).toArray)]
+
+/-- `{"schemes":[...]}`, compressed: the list of argument schemes, in the given order. -/
+def encodeSchemes (ss : List Scheme) : String :=
+  (Json.mkObj [("schemes", .arr (ss.map encodeScheme).toArray)]).compress
 
 end CatdocArgue

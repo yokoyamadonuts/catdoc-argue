@@ -82,6 +82,13 @@ structure Argument where
   limit : Nat
   deriving Repr, DecidableEq
 
+/-- 役割の名前(入力の JSON の値と同じ綴り)。 -/
+def Role.name : Role → String
+  | .premise => "premise"
+  | .conclusion => "conclusion"
+  | .intermediate => "intermediate"
+  | .supposition => "supposition"
+
 def Origin.isDocument : Origin → Bool
   | .document _ => true
   | .proposed _ => false
