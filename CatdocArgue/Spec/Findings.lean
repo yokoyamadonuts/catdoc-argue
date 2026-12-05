@@ -26,4 +26,22 @@ def Unanswered (a : Argument) (v : View) (o : String) : Prop :=
 def ConclusionOnly (a : Argument) (v : View) (r : String) : Prop :=
   ∃ x ∈ a.repliesIn v, x.id = r ∧ x.aim = .conclusion
 
+/-- 主張 `x` を除き、結論が `x` の支えも除く。前提に `x` を持つ支えは残るが、`x` に届かないので使えない。 -/
+def Argument.dropClaim (a : Argument) (x : String) : Argument :=
+  { a with claims := a.claims.filter (·.id ≠ x), supports := a.supports.filter (·.conclusion ≠ x) }
+
+/-- `c` が、見方 `v` の中の、役割が `r` の主張の ID である。 -/
+def Argument.HasRole (a : Argument) (v : View) (r : Role) (c : String) : Prop :=
+  ∃ cl ∈ a.claimsIn v, cl.id = c ∧ cl.role = r
+
+/-- 要らない前提:論文の結論 `c` に論文の支えだけで届き、論文の前提 `p` を除いても、なお届く。 -/
+def Unnecessary (a : Argument) (c p : String) : Prop :=
+  a.HasRole .paper .conclusion c ∧ Reached a .paper c ∧ a.HasRole .paper .premise p ∧
+    Reached (a.dropClaim p) .paper c
+
+/-- すべての経路が通る主張:論文の結論 `c` に論文の支えだけで届き、論文の中間の主張 `x` を除くと届かない。 -/
+def Chokepoint (a : Argument) (c x : String) : Prop :=
+  a.HasRole .paper .conclusion c ∧ Reached a .paper c ∧ a.HasRole .paper .intermediate x ∧
+    ¬ Reached (a.dropClaim x) .paper c
+
 end CatdocArgue

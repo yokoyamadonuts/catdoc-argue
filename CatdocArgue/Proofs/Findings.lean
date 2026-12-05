@@ -149,4 +149,54 @@ theorem mem_circular_iff {a : Argument} {v : View} {c : String} :
 
 theorem circular_nodup (a : Argument) (v : View) : (circular a v).Nodup := nodup_firstOcc _
 
+/-! ## 要らない前提と、すべての経路が通る主張 -/
+
+theorem mem_idsWithRole {a : Argument} {v : View} {r : Role} {c : String} :
+    c ∈ a.idsWithRole v r ↔ a.HasRole v r c := by
+  simp only [Argument.idsWithRole, mem_firstOcc, List.mem_map, List.mem_filter, decide_eq_true_eq,
+    Argument.HasRole]
+  constructor
+  · rintro ⟨cl, ⟨hcl, hr⟩, rfl⟩; exact ⟨cl, hcl, rfl, hr⟩
+  · rintro ⟨cl, hcl, rfl, hr⟩; exact ⟨cl, ⟨hcl, hr⟩, rfl⟩
+
+theorem mem_unnecessaryPremises_iff {a : Argument} {c p : String} :
+    (c, p) ∈ unnecessaryPremises a ↔ Unnecessary a c p := by
+  simp only [unnecessaryPremises, List.mem_flatMap, Unnecessary]
+  constructor
+  · rintro ⟨c', hc', hx⟩
+    split at hx
+    · next hr =>
+      obtain ⟨p', hp', he⟩ := List.mem_map.mp hx
+      cases he
+      obtain ⟨hp, hd⟩ := List.mem_filter.mp hp'
+      exact ⟨mem_idsWithRole.mp hc', (reached_iff _ _ _).mp hr, mem_idsWithRole.mp hp,
+        (reached_iff _ _ _).mp hd⟩
+    · simp at hx
+  · rintro ⟨hc, hr, hp, hd⟩
+    refine ⟨c, mem_idsWithRole.mpr hc, ?_⟩
+    rw [ite_eq_left ((reached_iff _ _ _).mpr hr)]
+    exact List.mem_map.mpr ⟨p, List.mem_filter.mpr ⟨mem_idsWithRole.mpr hp,
+      (reached_iff _ _ _).mpr hd⟩, rfl⟩
+
+theorem mem_chokepoints_iff {a : Argument} {c x : String} :
+    (c, x) ∈ chokepoints a ↔ Chokepoint a c x := by
+  simp only [chokepoints, List.mem_flatMap, Chokepoint]
+  constructor
+  · rintro ⟨c', hc', hm⟩
+    split at hm
+    · next hr =>
+      obtain ⟨x', hx', he⟩ := List.mem_map.mp hm
+      cases he
+      obtain ⟨hx, hd⟩ := List.mem_filter.mp hx'
+      refine ⟨mem_idsWithRole.mp hc', (reached_iff _ _ _).mp hr, mem_idsWithRole.mp hx, ?_⟩
+      rw [← reached_iff]
+      simpa using hd
+    · simp at hm
+  · rintro ⟨hc, hr, hx, hd⟩
+    refine ⟨c, mem_idsWithRole.mpr hc, ?_⟩
+    rw [ite_eq_left ((reached_iff _ _ _).mpr hr)]
+    refine List.mem_map.mpr ⟨x, List.mem_filter.mpr ⟨mem_idsWithRole.mpr hx, ?_⟩, rfl⟩
+    rw [← reached_iff] at hd
+    simpa using hd
+
 end CatdocArgue

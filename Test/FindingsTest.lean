@@ -23,7 +23,19 @@ def loops : Argument :=
   mk [pc "p" .premise, pc "m" .intermediate, pc "n" .intermediate, pc "q" .intermediate]
     [ps "s1" ["m", "p"] "m", ps "s2" ["p"] "n", ps "s3" ["n"] "q", ps "s4" ["q", "p"] "n"]
 
+/-- `p3` feeds nothing that reaches `c`; every route to `c` goes through `m`. -/
+def routes : Argument :=
+  mk [pc "p1" .premise, pc "p2" .premise, pc "p3" .premise, pc "m" .intermediate,
+      pc "p3x" .intermediate, pc "c" .conclusion]
+    [ps "s1" ["p1"] "m", ps "s2" ["m", "p2"] "c", ps "s3" ["p3"] "p3x"]
+
+def routesBypass : Argument := { routes with supports := routes.supports ++ [ps "s4" ["p2"] "c"] }
+
 def tests : List (String × Bool) := [
+  ("unnecessary", unnecessaryPremises routes == [("c", "p3")]),
+  ("chokepoints", chokepoints routes == [("c", "m")]),
+  ("unnecessary_bypass", unnecessaryPremises routesBypass == [("c", "p1"), ("c", "p3")]),
+  ("chokepoints_bypass", chokepoints routesBypass == []),
   ("ungrounded", ungrounded planted .paper == ["u"]),
   ("circular", circular planted .paper == ["k1", "k2"]),
   ("unanswered", unanswered planted .paper == ["o1"]),

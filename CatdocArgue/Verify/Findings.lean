@@ -49,4 +49,22 @@ def unanswered (a : Argument) (v : View) : List String :=
 def conclusionOnly (a : Argument) (v : View) : List String :=
   firstOcc (((a.repliesIn v).filter fun x => x.aim = .conclusion).map (·.id))
 
+/-- 見方 `v` の中の、役割が `r` の主張の ID(入力の順、重複なし)。 -/
+def Argument.idsWithRole (a : Argument) (v : View) (r : Role) : List String :=
+  firstOcc (((a.claimsIn v).filter (·.role = r)).map (·.id))
+
+/-- (結論, 前提)。結論の入力順、次に前提の入力順。 -/
+def unnecessaryPremises (a : Argument) : List (String × String) :=
+  (a.idsWithRole .paper .conclusion).flatMap fun c =>
+    if reached a .paper c then
+      ((a.idsWithRole .paper .premise).filter fun p => reached (a.dropClaim p) .paper c).map (c, ·)
+    else []
+
+/-- (結論, 主張)。結論の入力順、次に主張の入力順。 -/
+def chokepoints (a : Argument) : List (String × String) :=
+  (a.idsWithRole .paper .conclusion).flatMap fun c =>
+    if reached a .paper c then
+      ((a.idsWithRole .paper .intermediate).filter fun x => !reached (a.dropClaim x) .paper c).map (c, ·)
+    else []
+
 end CatdocArgue
