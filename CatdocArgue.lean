@@ -25,3 +25,5 @@ import CatdocArgue.Schemes.Builtin
 import CatdocArgue.Report
 import CatdocArgue.Encode
 import CatdocArgue.Export
+import CatdocArgue.Modal.Formula
+import CatdocArgue.Modal.Parse
