@@ -180,9 +180,50 @@ theorem mem_pairsByDrop {a : Argument} {xs : List String} {keep : Bool → Bool}
     exact List.mem_map.mpr ⟨(x, reachSet (a.dropClaim x) .document),
       List.mem_filter.mpr ⟨List.mem_map.mpr ⟨x, hx, rfl⟩, hk⟩, rfl⟩
 
+/-! ## 関わる -/
+
+theorem reflTransGen_iff {r : String → String → Prop} {x c : String} :
+    Relation.ReflTransGen r x c ↔ x = c ∨ Relation.TransGen r x c := by
+  constructor
+  · intro h
+    induction h with
+    | refl => exact .inl rfl
+    | tail _ e ih =>
+      rcases ih with rfl | ih
+      · exact .inr (.single e)
+      · exact .inr (.tail ih e)
+  · rintro (rfl | h)
+    · exact .refl
+    · induction h with
+      | single e => exact .tail .refl e
+      | tail _ e ih => exact .tail ih e
+
+theorem relevant_iff {a : Argument} {x c : String} : relevant a x c = true ↔ Relevant a x c := by
+  simp only [relevant, Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq, Argument.mem_reachableFrom,
+    Relevant, reflTransGen_iff]
+
 theorem mem_unnecessaryPremises_iff {a : Argument} {c p : String} :
     (c, p) ∈ unnecessaryPremises a ↔ Unnecessary a c p := by
-  simp only [unnecessaryPremises, mem_pairsByDrop, mem_idsWithRole, id, reached_iff, Unnecessary]
+  simp only [unnecessaryPremises, List.mem_filter, mem_pairsByDrop, mem_idsWithRole, id, reached_iff,
+    relevant_iff, Unnecessary, and_assoc]
+
+/-! ## どこにも使われない主張 -/
+
+theorem mem_unusedClaims_iff {a : Argument} {x : String} : x ∈ unusedClaims a ↔ Unused a x := by
+  simp only [unusedClaims, mem_firstOcc, List.mem_map, List.mem_filter, decide_eq_true_eq, Unused]
+  constructor
+  · rintro ⟨cl, ⟨hcl, hs, hr, hc, ho, hrep⟩, rfl⟩
+    refine ⟨⟨cl, hcl, rfl, hs, hr⟩, fun c hc' hrel => ?_, ho, hrep⟩
+    have := hc c (mem_idsWithRole.mpr hc')
+    rw [relevant_iff.mpr hrel] at this
+    cases this
+  · rintro ⟨⟨cl, hcl, rfl, hs, hr⟩, hc, ho, hrep⟩
+    refine ⟨cl, ⟨hcl, hs, hr, fun c hc' => ?_, ho, hrep⟩, rfl⟩
+    cases h : relevant a cl.id c
+    · rfl
+    · exact absurd (relevant_iff.mp h) (hc c (mem_idsWithRole.mp hc'))
+
+theorem unusedClaims_nodup (a : Argument) : (unusedClaims a).Nodup := nodup_firstOcc _
 
 theorem mem_chokepoints_iff {a : Argument} {c x : String} :
     (c, x) ∈ chokepoints a ↔ Chokepoint a c x := by

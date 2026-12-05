@@ -34,10 +34,27 @@ def Argument.dropClaim (a : Argument) (x : String) : Argument :=
 def Argument.HasRole (a : Argument) (v : View) (r : Role) (c : String) : Prop :=
   ∃ cl ∈ a.claimsIn v, cl.id = c ∧ cl.role = r
 
-/-- 要らない前提:資料の結論 `c` に資料の支えだけで届き、資料の前提 `p` を除いても、なお届く。 -/
+/-- 反射推移閉包(`Init` にないので、ここで定義する)。 -/
+inductive _root_.Relation.ReflTransGen {α : Sort u} (r : α → α → Prop) (a : α) : α → Prop
+  | refl : Relation.ReflTransGen r a a
+  | tail {b c} : Relation.ReflTransGen r a b → r b c → Relation.ReflTransGen r a c
+
+/-- 関わる:主張 `x` から、資料の支えの前提 → 結論の矢印をたどって `c` に行き着く(`x = c` も含む)。 -/
+def Relevant (a : Argument) (x c : String) : Prop := Relation.ReflTransGen (Edge a .document) x c
+
+/-- 要らない前提:資料の結論 `c` に資料の支えだけで届き、資料の前提 `p` は `c` に関わり、`p` を除いても、なお届く。 -/
 def Unnecessary (a : Argument) (c p : String) : Prop :=
   a.HasRole .document .conclusion c ∧ Reached a .document c ∧ a.HasRole .document .premise p ∧
-    Reached (a.dropClaim p) .document c
+    Reached (a.dropClaim p) .document c ∧ Relevant a p c
+
+/-- どこにも使われない主張:資料の主張で、立場が論じる側、役割が前提か中間。役割が結論のどの主張にも関わらず、
+資料の反論と応答のどれも、前提、攻める先(`target` の主張)、応答の `aim` の主張として `x` を使っていない。 -/
+def Unused (a : Argument) (x : String) : Prop :=
+  (∃ cl ∈ a.claimsIn .document, cl.id = x ∧ cl.side = .proponent ∧
+    (cl.role = .premise ∨ cl.role = .intermediate)) ∧
+  (∀ c, a.HasRole .document .conclusion c → ¬ Relevant a x c) ∧
+  (∀ o ∈ a.objectionsIn .document, x ∉ o.premises ∧ o.target ≠ .claim x) ∧
+  (∀ r ∈ a.repliesIn .document, x ∉ r.premises ∧ r.aim ≠ .premise x)
 
 /-- すべての経路が通る主張:資料の結論 `c` に資料の支えだけで届き、資料の中間の主張 `x` を除くと届かない。 -/
 def Chokepoint (a : Argument) (c x : String) : Prop :=

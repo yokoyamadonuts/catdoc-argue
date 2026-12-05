@@ -31,10 +31,38 @@ def routes : Argument :=
 
 def routesBypass : Argument := { routes with supports := routes.supports ++ [ds "s4" ["p2"] "c"] }
 
+/-- `q` feeds no support; under the old definition it was an unnecessary premise of `c`. -/
+def irrelevant : Argument :=
+  mk [dc "p1" .premise, dc "p2" .premise, dc "q" .premise, dc "c" .conclusion] [ds "s1" ["p1", "p2"] "c"]
+
+def irrelevantBypass : Argument :=
+  { irrelevant with supports := irrelevant.supports ++ [ds "s2" ["p1"] "c"] }
+
+/-- Two conclusions, each with its own premise (Review Focus 4). -/
+def twoConclusions : Argument :=
+  mk [dc "p1" .premise, dc "p2" .premise, dc "c" .conclusion, dc "d" .conclusion]
+    [ds "s1" ["p1"] "c", ds "s2" ["p2"] "d"]
+
+/-- `x` (opponent) is used only by an objection, `y` (proponent) only by a reply (Review Focus 1, 2). -/
+def usedByDialogue : Argument :=
+  mk [dc "p" .premise, dc "c" .conclusion, dc "x" .premise .opponent, dc "y" .premise, dc "z" .intermediate]
+    [ds "s1" ["p"] "c"] [dobj "o1" ["x"] (.claim "c")] [drep "r1" ["y"] "o1" .link]
+
 def tests : List (String × Bool) := [
-  ("unnecessary", unnecessaryPremises routes == [("c", "p3")]),
+  ("relevant_refl", relevant irrelevant "c" "c"),
+  ("relevant_edge", relevant irrelevant "p1" "c"),
+  ("relevant_not", !relevant irrelevant "q" "c"),
+  ("relevant_not_backwards", !relevant irrelevant "c" "p1"),
+  ("unnecessary_irrelevant", unnecessaryPremises irrelevant == []),
+  ("unused_irrelevant", unusedClaims irrelevant == ["q"]),
+  ("unnecessary_irrelevant_bypass", unnecessaryPremises irrelevantBypass == [("c", "p2")]),
+  ("unnecessary_two_conclusions", unnecessaryPremises twoConclusions == []),
+  ("unused_two_conclusions", unusedClaims twoConclusions == []),
+  ("unused_dialogue", unusedClaims usedByDialogue == ["z"]),
+  ("unnecessary", unnecessaryPremises routes == []),
+  ("unused_routes", unusedClaims routes == ["p3", "p3x"]),
   ("chokepoints", chokepoints routes == [("c", "m")]),
-  ("unnecessary_bypass", unnecessaryPremises routesBypass == [("c", "p1"), ("c", "p3")]),
+  ("unnecessary_bypass", unnecessaryPremises routesBypass == [("c", "p1")]),
   ("chokepoints_bypass", chokepoints routesBypass == []),
   ("ungrounded", ungrounded planted .document == ["u"]),
   ("circular", circular planted .document == ["k1", "k2"]),

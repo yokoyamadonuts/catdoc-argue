@@ -65,9 +65,21 @@ def Argument.pairsByDrop (a : Argument) (drops : List (String × List (String ×
       (drops.filter fun d => keep (decide ((c, []) ∈ d.2))).map fun d => (c, d.1)
     else []
 
-/-- (結論, 前提)。結論の入力順、次に前提の入力順。 -/
+/-- `x` が資料の結論 `c` に関わるか(`x = c` か、`x` から支えを1回以上たどって `c` に着く)。 -/
+def relevant (a : Argument) (x c : String) : Bool := x == c || c ∈ a.reachableFrom .document x
+
+/-- (結論, 前提)。結論の入力順、次に前提の入力順。前提は結論に関わるものだけ。 -/
 def unnecessaryPremises (a : Argument) : List (String × String) :=
-  a.pairsByDrop (a.dropReach (a.idsWithRole .document .premise)) id
+  (a.pairsByDrop (a.dropReach (a.idsWithRole .document .premise)) id).filter fun cp =>
+    relevant a cp.2 cp.1
+
+/-- どこにも使われない主張(入力の順、重複なし)。 -/
+def unusedClaims (a : Argument) : List String :=
+  firstOcc (((a.claimsIn .document).filter fun cl =>
+    cl.side = .proponent ∧ (cl.role = .premise ∨ cl.role = .intermediate) ∧
+      (∀ c ∈ a.idsWithRole .document .conclusion, relevant a cl.id c = false) ∧
+      (∀ o ∈ a.objectionsIn .document, cl.id ∉ o.premises ∧ o.target ≠ .claim cl.id) ∧
+      (∀ r ∈ a.repliesIn .document, cl.id ∉ r.premises ∧ r.aim ≠ .premise cl.id)).map (·.id))
 
 /-- (結論, 主張)。結論の入力順、次に主張の入力順。 -/
 def chokepoints (a : Argument) : List (String × String) :=
