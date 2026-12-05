@@ -1,0 +1,54 @@
+import CatdocArgue
+
+/-! `scripts/check-axioms.sh` がこのファイルを `lake env lean` で走らせ、`#print axioms` の出力を調べる。
+ライブラリ(`CatdocArgue`)の外に置き、`lake build` はこれに依存しない。 -/
+
+-- 入力の整い方(Task 2)
+#print axioms CatdocArgue.wellFormedErrors_eq_nil_iff
+#print axioms CatdocArgue.wellFormedErrors_sound
+#print axioms CatdocArgue.violates_not_wellFormed
+-- 届くこと(Task 3)
+#print axioms CatdocArgue.mem_reachSet_iff
+#print axioms CatdocArgue.reached_iff
+-- 構造の抜け漏れ(Task 4、Task 5)
+#print axioms CatdocArgue.mem_ungrounded_iff
+#print axioms CatdocArgue.mem_circular_iff
+#print axioms CatdocArgue.mem_unanswered_iff
+#print axioms CatdocArgue.mem_conclusionOnly_iff
+#print axioms CatdocArgue.mem_unnecessaryPremises_iff
+#print axioms CatdocArgue.mem_chokepoints_iff
+-- 別の経路(Task 6)
+#print axioms CatdocArgue.alternatives_sound
+#print axioms CatdocArgue.alternatives_complete
+#print axioms CatdocArgue.alternatives_nodup
+-- 書き出しの入口の固定(rfl)。消したり名前を変えたりすると、ここで落ちる。
+#print axioms CatdocArgue.run_eq_argueJson
+#print axioms CatdocArgue.argueJson_eq
+#print axioms CatdocArgue.runBytes_eq
+-- 計画の 17 個に足したもの
+#print axioms CatdocArgue.mem_wellFormedErrors_iff
+#print axioms CatdocArgue.ungrounded_nodup
+#print axioms CatdocArgue.circular_nodup
+#print axioms CatdocArgue.unanswered_nodup
+#print axioms CatdocArgue.conclusionOnly_nodup
+#print axioms CatdocArgue.alternatives_length_le
+#print axioms CatdocArgue.argue_errors_eq_nil_iff
+
+/-! 3つの固定の主張を、ライブラリの外でもう一度書く。ここの `example` は、定理の型とこの主張が
+定義の展開で一致するかを型検査する。`runBytes` とその定理を一緒に書き換えても、中身が変われば
+ここで落ちる(`lean` が失敗すると `scripts/check-axioms.sh` も落ちる)。 -/
+
+open CatdocArgue in
+example : run = argueJson := run_eq_argueJson
+
+open CatdocArgue in
+example : argueJson = fun s =>
+    match decodeArgument s with
+    | .ok a => encodeReport (argue a)
+    | .error e => encodeError e := argueJson_eq
+
+open CatdocArgue in
+example : runBytes = fun b =>
+    match String.fromUTF8? b with
+    | some s => argueJson s
+    | none => encodeError "stdin is not valid UTF-8" := runBytes_eq

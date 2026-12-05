@@ -11,7 +11,6 @@ namespace CatdocArgue
 inductive Tree
   | leaf (claim : String)
   | node (support : String) (kids : List Tree)
-  deriving Repr
 
 mutual
 def Tree.decEq : (s t : Tree) → Decidable (s = t)

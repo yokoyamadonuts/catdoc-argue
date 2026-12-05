@@ -159,44 +159,41 @@ theorem mem_idsWithRole {a : Argument} {v : View} {r : Role} {c : String} :
   · rintro ⟨cl, ⟨hcl, hr⟩, rfl⟩; exact ⟨cl, hcl, rfl, hr⟩
   · rintro ⟨cl, hcl, rfl, hr⟩; exact ⟨cl, ⟨hcl, hr⟩, rfl⟩
 
-theorem mem_unnecessaryPremises_iff {a : Argument} {c p : String} :
-    (c, p) ∈ unnecessaryPremises a ↔ Unnecessary a c p := by
-  simp only [unnecessaryPremises, List.mem_flatMap, Unnecessary]
-  constructor
-  · rintro ⟨c', hc', hx⟩
-    split at hx
-    · next hr =>
-      obtain ⟨p', hp', he⟩ := List.mem_map.mp hx
-      cases he
-      obtain ⟨hp, hd⟩ := List.mem_filter.mp hp'
-      exact ⟨mem_idsWithRole.mp hc', (reached_iff _ _ _).mp hr, mem_idsWithRole.mp hp,
-        (reached_iff _ _ _).mp hd⟩
-    · simp at hx
-  · rintro ⟨hc, hr, hp, hd⟩
-    refine ⟨c, mem_idsWithRole.mpr hc, ?_⟩
-    rw [ite_eq_left ((reached_iff _ _ _).mpr hr)]
-    exact List.mem_map.mpr ⟨p, List.mem_filter.mpr ⟨mem_idsWithRole.mpr hp,
-      (reached_iff _ _ _).mpr hd⟩, rfl⟩
-
-theorem mem_chokepoints_iff {a : Argument} {c x : String} :
-    (c, x) ∈ chokepoints a ↔ Chokepoint a c x := by
-  simp only [chokepoints, List.mem_flatMap, Chokepoint]
+theorem mem_pairsByDrop {a : Argument} {xs : List String} {keep : Bool → Bool} {c x : String} :
+    (c, x) ∈ a.pairsByDrop (a.dropReach xs) keep ↔
+      a.HasRole .paper .conclusion c ∧ Reached a .paper c ∧ x ∈ xs ∧
+        keep (reached (a.dropClaim x) .paper c) = true := by
+  simp only [Argument.pairsByDrop, Argument.dropReach, List.mem_flatMap, mem_idsWithRole]
   constructor
   · rintro ⟨c', hc', hm⟩
     split at hm
     · next hr =>
-      obtain ⟨x', hx', he⟩ := List.mem_map.mp hm
+      obtain ⟨d, hd, he⟩ := List.mem_map.mp hm
+      obtain ⟨hd, hk⟩ := List.mem_filter.mp hd
+      obtain ⟨x', hx', rfl⟩ := List.mem_map.mp hd
       cases he
-      obtain ⟨hx, hd⟩ := List.mem_filter.mp hx'
-      refine ⟨mem_idsWithRole.mp hc', (reached_iff _ _ _).mp hr, mem_idsWithRole.mp hx, ?_⟩
-      rw [← reached_iff]
-      simpa using hd
+      exact ⟨hc', (reached_iff _ _ _).mp hr, hx', hk⟩
     · simp at hm
-  · rintro ⟨hc, hr, hx, hd⟩
-    refine ⟨c, mem_idsWithRole.mpr hc, ?_⟩
-    rw [ite_eq_left ((reached_iff _ _ _).mpr hr)]
-    refine List.mem_map.mpr ⟨x, List.mem_filter.mpr ⟨mem_idsWithRole.mpr hx, ?_⟩, rfl⟩
-    rw [← reached_iff] at hd
-    simpa using hd
+  · rintro ⟨hc, hr, hx, hk⟩
+    refine ⟨c, hc, ?_⟩
+    simp only [(reached_iff _ _ _).mpr hr, ↓reduceIte]
+    exact List.mem_map.mpr ⟨(x, reachSet (a.dropClaim x) .paper),
+      List.mem_filter.mpr ⟨List.mem_map.mpr ⟨x, hx, rfl⟩, hk⟩, rfl⟩
+
+theorem mem_unnecessaryPremises_iff {a : Argument} {c p : String} :
+    (c, p) ∈ unnecessaryPremises a ↔ Unnecessary a c p := by
+  simp only [unnecessaryPremises, mem_pairsByDrop, mem_idsWithRole, id, reached_iff, Unnecessary]
+
+theorem mem_chokepoints_iff {a : Argument} {c x : String} :
+    (c, x) ∈ chokepoints a ↔ Chokepoint a c x := by
+  simp only [chokepoints, mem_pairsByDrop, mem_idsWithRole, Bool.not_eq_true', Chokepoint]
+  constructor
+  · rintro ⟨h1, h2, h3, h4⟩
+    exact ⟨h1, h2, h3, fun h => by rw [(reached_iff _ _ _).mpr h] at h4; cases h4⟩
+  · rintro ⟨h1, h2, h3, h4⟩
+    refine ⟨h1, h2, h3, ?_⟩
+    cases h : reached (a.dropClaim x) .paper c
+    · rfl
+    · exact absurd ((reached_iff _ _ _).mp h) h4
 
 end CatdocArgue
