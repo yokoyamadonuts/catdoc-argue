@@ -5,3 +5,6 @@ import CatdocArgue.Error
 import CatdocArgue.Spec.WellFormed
 import CatdocArgue.Verify.WellFormed
 import CatdocArgue.Proofs.WellFormed
+import CatdocArgue.Spec.Reach
+import CatdocArgue.Verify.Reach
+import CatdocArgue.Proofs.Reach
