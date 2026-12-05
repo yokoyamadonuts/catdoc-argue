@@ -5,7 +5,8 @@ import CatdocArgue.Verify.Findings
 
 結論ごとに、上から木を作る。主張 `c` を作るとき、道の上にある主張の列を持ち、`c` がその列にあれば作らない。
 葉(前提か仮定)と、結論が `c` の各支えの節を、入力の順に試す。道の長さは支えの数で抑えられるので、
-`(支えの数) + 1` を fuel にした構造的な再帰で止まる。
+`(支えの数) + 1` を fuel にした構造的な再帰で止まる。道の上の支えで解消できない仮定は葉にしないので、
+作る木は、どれも最後に仮定がすべて解消されている。
 
 列挙は遅延リスト(`LList`)で行い、`limit` 本に達したら、それ以上作らない。 -/
 
@@ -60,11 +61,11 @@ end LList
 
 namespace Argument
 
-/-- 葉にした `c` と、その開いた仮定。 -/
-def leaves (a : Argument) (c : String) : List (Tree × List String) :=
+/-- 葉にした `c` と、その開いた仮定。仮定の葉は、上の支えで解消できるもの(`D` にあるもの)だけ作る。 -/
+def leaves (a : Argument) (D : List String) (c : String) : List (Tree × List String) :=
   ((a.claimsIn .withProposals).filter (·.id = c)).flatMap fun cl =>
     (if cl.role = .premise then [(Tree.leaf c, [])] else []) ++
-    (if cl.role = .supposition then [(Tree.leaf c, [c])] else [])
+    (if cl.role = .supposition ∧ c ∈ D then [(Tree.leaf c, [c])] else [])
 
 /-- 前提の列 `ps` について、前提ごとに `e p` の木を選ぶすべての選び方(子の列と、子の開いた仮定の列)。 -/
 def kidsOf (e : String → LList (Tree × List String)) :
@@ -72,14 +73,15 @@ def kidsOf (e : String → LList (Tree × List String)) :
   | [] => .cons ([], []) fun _ => .nil
   | p :: ps => (e p).bind fun (k, Γ) => (kidsOf e ps).map fun (ks, Γs) => (k :: ks, Γ :: Γs)
 
-/-- 高さ `n` 以下で、道 `path` の下で `c` に至る木と、その開いた仮定。 -/
-def enum (a : Argument) : Nat → List String → String → LList (Tree × List String)
-  | 0, _, _ => .nil
-  | n + 1, path, c =>
+/-- 高さ `n` 以下で、道 `path` の下で `c` に至る木と、その開いた仮定。開いた仮定は、道の上の支えで
+解消できるもの(`D`)の中にあるものだけ作る(解消できない仮定を含む木は、最後に閉じないので作らない)。 -/
+def enum (a : Argument) : Nat → List String → List String → String → LList (Tree × List String)
+  | 0, _, _, _ => .nil
+  | n + 1, path, D, c =>
     if c ∈ path then .nil
-    else (LList.ofList (a.leaves c)).append fun _ =>
+    else (LList.ofList (a.leaves D c)).append fun _ =>
       LList.flatMapList (fun s =>
-        (kidsOf (a.enum n (c :: path)) s.premises).map fun (ks, Γs) =>
+        (kidsOf (a.enum n (c :: path) (s.discharges ++ D)) s.premises).map fun (ks, Γs) =>
           (Tree.node s.id ks, Γs.flatten.filter (· ∉ s.discharges)))
         ((a.supportsIn .withProposals).filter (·.conclusion = c))
 
@@ -89,7 +91,7 @@ def treeFuel (a : Argument) : Nat := (a.supportsIn .withProposals).length + 1
 /-- 提案を使う別の経路を、結論の入力順、同じ結論の中では列挙の順に並べたもの(遅延)。 -/
 def alternativeStream (a : Argument) : LList (String × Tree) :=
   LList.flatMapList (fun c =>
-    ((a.enum a.treeFuel [] c).filter fun (t, Γ) => Γ.isEmpty && t.usesProposal a).map fun (t, _) => (c, t))
+    ((a.enum a.treeFuel [] [] c).filter fun (t, _) => t.usesProposal a).map fun (t, _) => (c, t))
     (a.idsWithRole .withProposals .conclusion)
 
 end Argument

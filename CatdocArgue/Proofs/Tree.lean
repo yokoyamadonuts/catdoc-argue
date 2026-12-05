@@ -156,6 +156,32 @@ theorem Pointwise3.mono {β γ : Type} {R R' : String → β → γ → Prop}
   | _ :: _, [], _, hp => hp.elim
   | _ :: _, _ :: _, [], hp => hp.elim
 
+/-- `Pointwise3` の各組の性質は、3つ目の列の各要素について言える。 -/
+theorem Pointwise3.mem_snd {β γ : Type} {R : String → β → γ → Prop} :
+    ∀ {ps ks gs}, Pointwise3 R ps ks gs → ∀ {g}, g ∈ gs → ∃ p k, R p k g
+  | [], [], [], _, _, h => by simp at h
+  | p :: _, k :: _, _ :: _, ⟨h1, h2⟩, _, h => by
+    rcases List.mem_cons.mp h with rfl | h
+    · exact ⟨p, k, h1⟩
+    · exact Pointwise3.mem_snd h2 h
+  | [], [], _ :: _, hp, _, _ => hp.elim
+  | [], _ :: _, _, hp, _, _ => hp.elim
+  | _ :: _, [], _, hp, _, _ => hp.elim
+  | _ :: _, _ :: _, [], hp, _, _ => hp.elim
+
+/-- `Pointwise3.mono` で、3つ目の列の要素であることも使えるもの。 -/
+theorem Pointwise3.mono' {β γ : Type} {R R' : String → β → γ → Prop} :
+    ∀ {ps ks gs}, (∀ p k g, R p k g → g ∈ gs → R' p k g) → Pointwise3 R ps ks gs →
+      Pointwise3 R' ps ks gs
+  | [], [], [], _, _ => trivial
+  | _ :: _, _ :: _, _ :: _, h, ⟨h1, h2⟩ =>
+    ⟨h _ _ _ h1 (List.mem_cons_self ..),
+      Pointwise3.mono' (fun p k g hr hg => h p k g hr (List.mem_cons_of_mem _ hg)) h2⟩
+  | [], [], _ :: _, _, hp => hp.elim
+  | [], _ :: _, _, _, hp => hp.elim
+  | _ :: _, [], _, _, hp => hp.elim
+  | _ :: _, _ :: _, [], _, hp => hp.elim
+
 namespace Argument
 
 theorem mem_kidsOf {e : String → LList (Tree × List String)} :
@@ -177,30 +203,37 @@ theorem mem_kidsOf {e : String → LList (Tree × List String)} :
         | nil => exact h.elim
         | cons Γ Γs => exact ⟨(k, Γ), h.1, (ks, Γs), mem_kidsOf.mpr h.2, rfl⟩
 
-theorem mem_leaves {a : Argument} {c : String} {t : Tree} {Γ : List String} :
-    (t, Γ) ∈ a.leaves c ↔ t = .leaf c ∧ a.IsLeaf c Γ := by
-  simp only [leaves, List.mem_flatMap, List.mem_filter, List.mem_append, IsLeaf, decide_eq_true_eq]
+theorem mem_leaves {a : Argument} {D : List String} {c : String} {t : Tree} {Γ : List String} :
+    (t, Γ) ∈ a.leaves D c ↔ t = .leaf c ∧ a.IsLeaf c Γ ∧ ∀ x ∈ Γ, x ∈ D := by
+  simp only [leaves, List.mem_flatMap, List.mem_filter, decide_eq_true_eq, IsLeaf]
   constructor
   · rintro ⟨cl, ⟨hcl, rfl⟩, h⟩
-    by_cases hp : cl.role = .premise
-    · simp only [hp, ite_true, List.mem_singleton, Prod.mk.injEq, reduceCtorEq, ite_false,
-        List.not_mem_nil, or_false] at h
-      exact ⟨h.1, cl, hcl, rfl, .inl ⟨hp, h.2⟩⟩
-    · by_cases hs : cl.role = .supposition
-      · simp only [hs, reduceCtorEq, ite_false, List.not_mem_nil, ite_true, List.mem_singleton,
-          Prod.mk.injEq, false_or] at h
-        exact ⟨h.1, cl, hcl, rfl, .inr ⟨hs, h.2⟩⟩
-      · simp [hp, hs] at h
-  · rintro ⟨rfl, cl, hcl, rfl, ⟨hp, rfl⟩ | ⟨hs, rfl⟩⟩
-    · exact ⟨cl, ⟨hcl, rfl⟩, by simp [hp]⟩
-    · exact ⟨cl, ⟨hcl, rfl⟩, by simp [hs]⟩
+    rcases List.mem_append.mp h with h | h
+    · split at h
+      · next hp =>
+        simp only [List.mem_singleton, Prod.mk.injEq] at h
+        obtain ⟨rfl, rfl⟩ := h
+        exact ⟨rfl, ⟨cl, hcl, rfl, .inl ⟨hp, rfl⟩⟩, by simp⟩
+      · simp at h
+    · split at h
+      · next hs =>
+        simp only [List.mem_singleton, Prod.mk.injEq] at h
+        obtain ⟨rfl, rfl⟩ := h
+        exact ⟨rfl, ⟨cl, hcl, rfl, .inr ⟨hs.1, rfl⟩⟩, by simpa using hs.2⟩
+      · simp at h
+  · rintro ⟨rfl, ⟨cl, hcl, rfl, ⟨hp, rfl⟩ | ⟨hs, rfl⟩⟩, hD⟩
+    · refine ⟨cl, ⟨hcl, rfl⟩, List.mem_append.mpr (.inl ?_)⟩
+      simp [hp]
+    · refine ⟨cl, ⟨hcl, rfl⟩, List.mem_append.mpr (.inr ?_)⟩
+      simp [hs, hD cl.id (by simp)]
 
-/-- `enum a n path c` の要素は、ちょうど高さ `n` 以下で道 `path` の下で `c` に至る木。 -/
+/-- `enum a n path D c` の要素は、ちょうど、高さ `n` 以下で道 `path` の下で `c` に至る木のうち、
+開いた仮定が `D` の中にあるもの。 -/
 theorem mem_enum {a : Argument} :
-    ∀ {n : Nat} {path : List String} {c : String} {t : Tree} {Γ : List String},
-      (t, Γ) ∈ (a.enum n path c).toList ↔ TreeAt a n path c t Γ
-  | 0, _, _, _, _ => by simp [enum, TreeAt]
-  | n + 1, path, c, t, Γ => by
+    ∀ {n : Nat} {path D : List String} {c : String} {t : Tree} {Γ : List String},
+      (t, Γ) ∈ (a.enum n path D c).toList ↔ TreeAt a n path c t Γ ∧ ∀ x ∈ Γ, x ∈ D
+  | 0, _, _, _, _, _ => by simp [enum, TreeAt]
+  | n + 1, path, D, c, t, Γ => by
     simp only [enum]
     by_cases hc : c ∈ path
     · simp only [hc, ite_true, LList.toList_nil, List.not_mem_nil, false_iff]
@@ -212,21 +245,32 @@ theorem mem_enum {a : Argument} :
       | leaf x =>
         simp only [Tree.leaf.injEq, TreeAt, hc, not_false_eq_true, true_and]
         constructor
-        · rintro (⟨rfl, h⟩ | h)
-          · exact ⟨rfl, h⟩
+        · rintro (⟨rfl, h, hD⟩ | h)
+          · exact ⟨⟨rfl, h⟩, hD⟩
           · simp at h
-        · rintro ⟨rfl, h⟩; exact .inl ⟨rfl, h⟩
+        · rintro ⟨⟨rfl, h⟩, hD⟩; exact .inl ⟨rfl, h, hD⟩
       | node sid kids =>
         simp only [reduceCtorEq, false_and, false_or, TreeAt, hc, not_false_eq_true, true_and]
         constructor
         · rintro ⟨s, ⟨hs, rfl⟩, ⟨ks, Γs⟩, hks, he⟩
           simp only [Prod.mk.injEq, Tree.node.injEq] at he
           obtain ⟨⟨rfl, rfl⟩, rfl⟩ := he
-          exact ⟨s, hs, rfl, rfl, Γs,
-            (mem_kidsOf.mp hks).mono fun p k g h => mem_enum.mp h, rfl⟩
-        · rintro ⟨s, hs, rfl, rfl, Γs, hp, rfl⟩
-          exact ⟨s, ⟨hs, rfl⟩, ⟨kids, Γs⟩,
-            mem_kidsOf.mpr (hp.mono fun p k g h => mem_enum.mpr h), rfl⟩
+          have hp := (mem_kidsOf.mp hks).mono fun p k g h => mem_enum.mp h
+          refine ⟨⟨s, hs, rfl, rfl, Γs, hp.mono fun _ _ _ h => h.1, rfl⟩, ?_⟩
+          intro x hx
+          obtain ⟨hx, hnd⟩ := List.mem_filter.mp hx
+          obtain ⟨g, hg, hxg⟩ := List.mem_flatten.mp hx
+          obtain ⟨_, _, -, hg'⟩ := Pointwise3.mem_snd hp hg
+          rcases List.mem_append.mp (hg' x hxg) with h | h
+          · simp [h] at hnd
+          · exact h
+        · rintro ⟨⟨s, hs, rfl, rfl, Γs, hp, rfl⟩, hD⟩
+          refine ⟨s, ⟨hs, rfl⟩, ⟨kids, Γs⟩, mem_kidsOf.mpr (hp.mono' fun p k g h hg => mem_enum.mpr
+            ⟨h, fun x hx => ?_⟩), rfl⟩
+          by_cases hd : x ∈ s.discharges
+          · exact List.mem_append.mpr (.inl hd)
+          · refine List.mem_append.mpr (.inr (hD x ?_))
+            exact List.mem_filter.mpr ⟨List.mem_flatten.mpr ⟨g, hg, hx⟩, by simpa using hd⟩
 
 /-- 定義を満たす木は、高さ `(支えの数) + 1 - (道の長さ)` 以下にできる。 -/
 theorem treeAt_bound {a : Argument} :
@@ -265,14 +309,16 @@ theorem mem_alternativeStream {a : Argument} {c : String} {t : Tree} :
     (c, t) ∈ a.alternativeStream.toList ↔
       a.HasRole .withProposals .conclusion c ∧ TreeAt a a.treeFuel [] c t [] ∧ t.UsesProposal a := by
   simp only [alternativeStream, LList.toList_flatMapList, LList.toList_map, LList.toList_filter,
-    List.mem_flatMap, List.mem_map, List.mem_filter, Bool.and_eq_true, List.isEmpty_iff,
-    mem_idsWithRole, Tree.UsesProposal]
+    List.mem_flatMap, List.mem_map, List.mem_filter, mem_idsWithRole, Tree.UsesProposal]
   constructor
-  · rintro ⟨c', hc, ⟨t', Γ⟩, ⟨ht, rfl, hu⟩, he⟩
+  · rintro ⟨c', hc, ⟨t', Γ⟩, ⟨ht, hu⟩, he⟩
     cases he
-    exact ⟨hc, mem_enum.mp ht, hu⟩
+    obtain ⟨ht, hD⟩ := mem_enum.mp ht
+    have : Γ = [] := List.eq_nil_iff_forall_not_mem.mpr fun x hx => by simpa using hD x hx
+    subst this
+    exact ⟨hc, ht, hu⟩
   · rintro ⟨hc, ht, hu⟩
-    exact ⟨c, hc, ⟨t, []⟩, ⟨mem_enum.mpr ht, rfl, hu⟩, rfl⟩
+    exact ⟨c, hc, ⟨t, []⟩, ⟨mem_enum.mpr ⟨ht, by simp⟩, hu⟩, rfl⟩
 
 end Argument
 
