@@ -1,0 +1,122 @@
+{
+  "claims": [
+    {
+      "id": "前提・知識",
+      "text": "知識は正当化された真なる信念である",
+      "role": "premise",
+      "speaker": "author",
+      "origin": {
+        "kind": "paper",
+        "location": "第1節 第2段落"
+      }
+    },
+    {
+      "id": "前提・反例",
+      "text": "ゲティアの例では、正当化された真なる信念が知識でない",
+      "role": "premise",
+      "speaker": "author",
+      "origin": {
+        "kind": "paper",
+        "location": "第2節"
+      }
+    },
+    {
+      "id": "中間・不足",
+      "text": "正当化と真理だけでは知識に足りない",
+      "role": "intermediate",
+      "speaker": "author",
+      "origin": {
+        "kind": "paper",
+        "location": "第3節"
+      }
+    },
+    {
+      "id": "結論",
+      "text": "知識の分析には第4の条件が要る",
+      "role": "conclusion",
+      "speaker": "author",
+      "origin": {
+        "kind": "paper",
+        "location": "第4節"
+      }
+    },
+    {
+      "id": "反論者・信頼性",
+      "text": "信頼できる過程で作られた信念なら知識である",
+      "role": "intermediate",
+      "speaker": "objector",
+      "origin": {
+        "kind": "paper",
+        "location": "第5節"
+      }
+    }
+  ],
+  "supports": [
+    {
+      "id": "支え①",
+      "premises": [
+        "前提・反例"
+      ],
+      "conclusion": "中間・不足",
+      "origin": {
+        "kind": "paper",
+        "location": "第3節"
+      }
+    },
+    {
+      "id": "支え②",
+      "premises": [
+        "中間・不足"
+      ],
+      "conclusion": "結論",
+      "origin": {
+        "kind": "paper",
+        "location": "第4節"
+      }
+    },
+    {
+      "id": "提案の支え",
+      "premises": [
+        "前提・知識",
+        "前提・反例"
+      ],
+      "conclusion": "結論",
+      "origin": {
+        "kind": "proposed",
+        "reason": "論文に書かれていないが、この前提から直接言える"
+      }
+    }
+  ],
+  "objections": [
+    {
+      "id": "反論甲",
+      "premises": [
+        "反論者・信頼性"
+      ],
+      "target": {
+        "kind": "support",
+        "id": "支え②"
+      },
+      "origin": {
+        "kind": "paper",
+        "location": "第5節"
+      }
+    }
+  ],
+  "replies": [
+    {
+      "id": "応答乙",
+      "premises": [
+        "前提・反例"
+      ],
+      "objection": "反論甲",
+      "aim": {
+        "kind": "conclusion"
+      },
+      "origin": {
+        "kind": "paper",
+        "location": "第6節"
+      }
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "claims": [
+    {
+      "id": "p1",
+      "text": "前提1",
+      "role": "premise",
+      "speaker": "author",
+      "origin": {
+        "kind": "paper",
+        "location": "§1"
+      }
+    },
+    {
+      "id": "p2",
+      "text": "前提2",
+      "role": "premise",
+      "speaker": "author",
+      "origin": {
+        "kind": "paper",
+        "location": "§1"
+      }
+    },
+    {
+      "id": "c",
+      "text": "結論",
+      "role": "conclusion",
+      "speaker": "author",
+      "origin": {
+        "kind": "paper",
+        "location": "§2"
+      }
+    }
+  ],
+  "supports": [
+    {
+      "id": "s1",
+      "premises": [
+        "p1"
+      ],
+      "conclusion": "c",
+      "origin": {
+        "kind": "proposed",
+        "reason": "論文に書かれていないが、この前提から直接言える"
+      }
+    },
+    {
+      "id": "s2",
+      "premises": [
+        "p2"
+      ],
+      "conclusion": "c",
+      "origin": {
+        "kind": "proposed",
+        "reason": "論文に書かれていないが、この前提から直接言える"
+      }
+    }
+  ],
+  "limit": 1
+}

@@ -1,0 +1,58 @@
+{
+  "claims": [
+    {
+      "id": "p",
+      "text": "論文の前提",
+      "role": "premise",
+      "speaker": "author",
+      "origin": {
+        "kind": "paper",
+        "location": "§1"
+      }
+    },
+    {
+      "id": "q",
+      "text": "論文のもう1つの前提",
+      "role": "premise",
+      "speaker": "author",
+      "origin": {
+        "kind": "paper",
+        "location": "§2"
+      }
+    },
+    {
+      "id": "c",
+      "text": "論文の結論",
+      "role": "conclusion",
+      "speaker": "author",
+      "origin": {
+        "kind": "paper",
+        "location": "§3"
+      }
+    }
+  ],
+  "supports": [
+    {
+      "id": "s1",
+      "premises": [
+        "p"
+      ],
+      "conclusion": "c",
+      "origin": {
+        "kind": "paper",
+        "location": "§3"
+      }
+    },
+    {
+      "id": "s9",
+      "premises": [
+        "q"
+      ],
+      "conclusion": "c",
+      "origin": {
+        "kind": "proposed",
+        "reason": "論文に書かれていないが、この前提から直接言える"
+      }
+    }
+  ]
+}

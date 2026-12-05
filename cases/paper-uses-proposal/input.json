@@ -1,0 +1,37 @@
+{
+  "claims": [
+    {
+      "id": "p1",
+      "text": "AI が補った前提",
+      "role": "premise",
+      "speaker": "author",
+      "origin": {
+        "kind": "proposed",
+        "reason": "論文に書かれていないが、この前提から直接言える"
+      }
+    },
+    {
+      "id": "c",
+      "text": "論文の結論",
+      "role": "conclusion",
+      "speaker": "author",
+      "origin": {
+        "kind": "paper",
+        "location": "§2"
+      }
+    }
+  ],
+  "supports": [
+    {
+      "id": "s1",
+      "premises": [
+        "p1"
+      ],
+      "conclusion": "c",
+      "origin": {
+        "kind": "paper",
+        "location": "§2"
+      }
+    }
+  ]
+}

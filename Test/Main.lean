@@ -8,11 +8,30 @@ import Test.FindingsTest
 import Test.TreeTest
 import Test.ReportTest
 
+/-- Runs the raw bytes of every `cases/<name>/input.json` through `CatdocArgue.runBytes`
+(what `catdoc-argue` does with stdin) and compares the result
+with `cases/<name>/expected.json` by exact string equality (as the Bun client does). -/
+def runCases (dir : System.FilePath) : IO (List (String × Bool)) := do
+  let entries ← dir.readDir
+  let names := (entries.toList.map (·.fileName)).mergeSort (· ≤ ·)
+  let mut results := []
+  for n in names do
+    let input := dir / n / "input.json"
+    if ← input.pathExists then
+      let actual := CatdocArgue.runBytes (← IO.FS.readBinFile input)
+      let expected ← IO.FS.readFile (dir / n / "expected.json")
+      let ok := actual == expected
+      unless ok do
+        IO.println s!"  case {n}\n    expected: {expected}\n    actual:   {actual}"
+      results := results ++ [(s!"case:{n}", ok)]
+  return results
+
 def main : IO UInt32 := do
   let results := (← Test.JsonTest.all) ++ (← Test.DecodeTest.all) ++
     (← Test.ErrorTest.all) ++ (← Test.WellFormedTest.all) ++
     (← Test.ReachTest.all) ++ (← Test.FindingsTest.all) ++
-    (← Test.TreeTest.all) ++ (← Test.ReportTest.all)
+    (← Test.TreeTest.all) ++ (← Test.ReportTest.all) ++
+    (← runCases "cases")
   let failed := results.filter (fun (_, ok) => !ok)
   for (n, ok) in results do
     IO.println s!"{if ok then "PASS" else "FAIL"} {n}"

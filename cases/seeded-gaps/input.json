@@ -1,0 +1,158 @@
+{
+  "claims": [
+    {
+      "id": "p1",
+      "text": "意識の経験には、物理的な記述に現れない質的な側面がある",
+      "role": "premise",
+      "speaker": "author",
+      "origin": {
+        "kind": "paper",
+        "location": "§1 ¶2"
+      }
+    },
+    {
+      "id": "p2",
+      "text": "物理的な事実をすべて知っても、質的な側面は知れない",
+      "role": "premise",
+      "speaker": "author",
+      "origin": {
+        "kind": "paper",
+        "location": "§1 ¶3"
+      }
+    },
+    {
+      "id": "p3",
+      "text": "色の経験は文化によって異なる",
+      "role": "premise",
+      "speaker": "author",
+      "origin": {
+        "kind": "paper",
+        "location": "§1 ¶4"
+      }
+    },
+    {
+      "id": "u",
+      "text": "質的な側面は因果的に働かない",
+      "role": "intermediate",
+      "speaker": "author",
+      "origin": {
+        "kind": "paper",
+        "location": "§2 ¶1"
+      }
+    },
+    {
+      "id": "k1",
+      "text": "質的な側面は説明できない",
+      "role": "intermediate",
+      "speaker": "author",
+      "origin": {
+        "kind": "paper",
+        "location": "§3 ¶1"
+      }
+    },
+    {
+      "id": "k2",
+      "text": "質的な側面は物理主義の外にある",
+      "role": "intermediate",
+      "speaker": "author",
+      "origin": {
+        "kind": "paper",
+        "location": "§3 ¶2"
+      }
+    },
+    {
+      "id": "c",
+      "text": "物理主義は意識を説明し尽くせない",
+      "role": "conclusion",
+      "speaker": "author",
+      "origin": {
+        "kind": "paper",
+        "location": "§4 ¶1"
+      }
+    },
+    {
+      "id": "x",
+      "text": "物理的な事実を知れば、質的な側面も推論できる",
+      "role": "intermediate",
+      "speaker": "objector",
+      "origin": {
+        "kind": "paper",
+        "location": "§5 ¶1"
+      }
+    }
+  ],
+  "supports": [
+    {
+      "id": "s1",
+      "premises": [
+        "p1",
+        "p2"
+      ],
+      "conclusion": "c",
+      "origin": {
+        "kind": "paper",
+        "location": "§4 ¶2"
+      }
+    },
+    {
+      "id": "s2",
+      "premises": [
+        "u"
+      ],
+      "conclusion": "c",
+      "origin": {
+        "kind": "paper",
+        "location": "§4 ¶3"
+      }
+    },
+    {
+      "id": "s3",
+      "premises": [
+        "k1"
+      ],
+      "conclusion": "k2",
+      "origin": {
+        "kind": "paper",
+        "location": "§3 ¶3"
+      }
+    },
+    {
+      "id": "s4",
+      "premises": [
+        "k2"
+      ],
+      "conclusion": "k1",
+      "origin": {
+        "kind": "paper",
+        "location": "§3 ¶4"
+      }
+    },
+    {
+      "id": "s5",
+      "premises": [
+        "p3"
+      ],
+      "conclusion": "k1",
+      "origin": {
+        "kind": "paper",
+        "location": "§3 ¶5"
+      }
+    }
+  ],
+  "objections": [
+    {
+      "id": "o1",
+      "premises": [
+        "x"
+      ],
+      "target": {
+        "kind": "claim",
+        "id": "c"
+      },
+      "origin": {
+        "kind": "paper",
+        "location": "§5 ¶1"
+      }
+    }
+  ]
+}
