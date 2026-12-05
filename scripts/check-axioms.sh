@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # 主な定理が、propext / Classical.choice / Quot.sound 以外の公理に依存していたら落とす。
-#   scripts/check-axioms.sh   scripts/Axioms.lean に並べた定理(39 個以上。rfl の固定 3 つを含む)
+#   scripts/check-axioms.sh   scripts/Axioms.lean に並べた定理(40 個以上。rfl の固定 3 つを含む)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PATH="$HOME/.elan/bin:$PATH"
 
-dir=.; file=scripts/Axioms.lean; min=39
+dir=.; file=scripts/Axioms.lean; min=40
 allowed="propext Classical.choice Quot.sound"
 src="scripts/$(basename "$file")"
 

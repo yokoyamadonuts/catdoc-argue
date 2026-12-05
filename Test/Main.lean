@@ -13,6 +13,7 @@ import Test.MatchTest
 import Test.FormulaTest
 import Test.SemanticsTest
 import Test.CheckTest
+import Test.SupportDerivationTest
 
 /-- Runs the raw bytes of every `cases/<name>/input.json` through `CatdocArgue.runBytes`
 (what `catdoc-argue` does with stdin) and compares the result
@@ -38,7 +39,7 @@ def main : IO UInt32 := do
     (← Test.ReachTest.all) ++ (← Test.FindingsTest.all) ++
     (← Test.TreeTest.all) ++ (← Test.ReportTest.all) ++
     (← Test.SchemeTest.all) ++ (← Test.ImageTest.all) ++
-    (← Test.MatchTest.all) ++ (← Test.FormulaTest.all) ++ (← Test.SemanticsTest.all) ++ (← Test.CheckTest.all) ++
+    (← Test.MatchTest.all) ++ (← Test.FormulaTest.all) ++ (← Test.SemanticsTest.all) ++ (← Test.CheckTest.all) ++ (← Test.SupportDerivationTest.all) ++
     (← runCases "cases")
   let failed := results.filter (fun (_, ok) => !ok)
   for (n, ok) in results do

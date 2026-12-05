@@ -1,0 +1,53 @@
+{
+  "system": "K",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "すべてのものは P である",
+      "role": "premise",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "§1"
+      },
+      "formula": "(forall x (P x))"
+    },
+    {
+      "id": "c2",
+      "text": "a は P である",
+      "role": "conclusion",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "§2"
+      },
+      "formula": "(P a)"
+    }
+  ],
+  "supports": [
+    {
+      "id": "s1",
+      "premises": [
+        "c1"
+      ],
+      "conclusion": "c2",
+      "origin": {
+        "kind": "document",
+        "location": "§2"
+      },
+      "derivation": {
+        "rule": "forallE",
+        "world": "@",
+        "formula": "(P a)",
+        "term": "a",
+        "from": [
+          {
+            "rule": "premise",
+            "world": "@",
+            "formula": "(forall y (P y))"
+          }
+        ]
+      }
+    }
+  ]
+}

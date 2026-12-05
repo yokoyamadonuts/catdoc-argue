@@ -35,8 +35,14 @@ def input : String :=
   "{\"id\":\"r9\",\"premises\":[\"c1\"],\"objection\":\"o3\",\"aim\":{\"kind\":\"link\"},\"origin\":" ++
     proposed ++ "}]}"
 
+/-- 導出のない支えの結果。 -/
+def unchecked (s : String) : String :=
+  "{\"errors\":[],\"missingPremises\":[],\"status\":\"unchecked\",\"support\":\"" ++ s ++ "\"}"
+
 def expected : String :=
-  "{\"document\":{\"chokepoints\":[{\"claim\":\"c4\",\"conclusion\":\"c9\"}],\"circular\":[\"c7\"]," ++
+  "{" ++
+  "\"derivations\":[" ++ ",".intercalate (["s1", "s2", "s3", "s7", "s8"].map unchecked) ++ "]," ++
+  "\"document\":{\"chokepoints\":[{\"claim\":\"c4\",\"conclusion\":\"c9\"}],\"circular\":[\"c7\"]," ++
   "\"conclusionOnlyReplies\":[\"r2\"],\"reached\":[\"c9\"],\"unansweredObjections\":[\"o3\"]," ++
   "\"ungrounded\":[\"c5\"],\"unnecessaryPremises\":[{\"conclusion\":\"c9\",\"premise\":\"c2\"}]}," ++
   "\"errors\":[],\"schemeMatches\":[]," ++
@@ -50,9 +56,9 @@ def dupInput : String :=
 def tests : List (String × Bool) := [
   ("report_full", argueJson input == expected),
   ("report_errors", argueJson dupInput ==
-    "{\"document\":null,\"errors\":[\"Claim 'c1' is defined more than once\"],\"schemeMatches\":null,\"withProposals\":null}"),
+    "{\"derivations\":null,\"document\":null,\"errors\":[\"Claim 'c1' is defined more than once\"],\"schemeMatches\":null,\"withProposals\":null}"),
   ("report_empty", argueJson "{\"claims\":[],\"supports\":[]}" ==
-    "{\"document\":{\"chokepoints\":[],\"circular\":[],\"conclusionOnlyReplies\":[],\"reached\":[]," ++
+    "{\"derivations\":[],\"document\":{\"chokepoints\":[],\"circular\":[],\"conclusionOnlyReplies\":[],\"reached\":[]," ++
     "\"unansweredObjections\":[],\"ungrounded\":[],\"unnecessaryPremises\":[]},\"errors\":[],\"schemeMatches\":[]," ++
     "\"withProposals\":" ++
     "{\"alternatives\":[],\"alternativesAtLimit\":false,\"circular\":[],\"conclusionOnlyReplies\":[]," ++

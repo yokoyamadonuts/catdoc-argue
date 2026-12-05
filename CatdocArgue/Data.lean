@@ -1,3 +1,5 @@
+import CatdocArgue.Modal.Derivation
+
 /-! # 入力のデータの型
 
 資料の論証を、主張(`Claim`)、支え(`Support`)、反論(`Objection`)、応答(`Reply`)で表す。
@@ -56,7 +58,9 @@ structure Support where
   conclusion : String
   discharges : List String
   origin : Origin
-  deriving Repr, DecidableEq
+  /-- 様相述語論理の導出(計画3)。式は入力の綴りのまま持ち、検査のときに読む。 -/
+  derivation : Option Modal.DNode := none
+  deriving DecidableEq
 
 structure Objection where
   id : String
@@ -120,6 +124,8 @@ structure Argument where
   limit : Nat
   /-- 論証の型との対応(計画2)。 -/
   schemeMatches : List SchemeMatch := []
+  /-- 導出で使う体系(計画3)。既定は S5。 -/
+  system : Modal.System := .S5
   deriving DecidableEq
 
 /-- 役割の名前(入力の JSON の値と同じ綴り)。 -/

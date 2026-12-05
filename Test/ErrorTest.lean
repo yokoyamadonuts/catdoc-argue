@@ -1,4 +1,5 @@
 import CatdocArgue.Error
+import CatdocArgue.Modal.Support
 
 /-! `AError.message` for every constructor, and the message table of the README. -/
 
@@ -116,7 +117,53 @@ def matchReadmeTable : IO (List (String × Bool)) :=
       let msg := subst.foldl (fun m (x, y) => m.replace x y) e.message
       s!"| `{sig}` | `{msg}` |")
 
+/-! ## 導出の検査の文言(README の「導出の検査の文言」) -/
+
+/-- 規則の引数には `hyp`、体系には `K` を渡し、文言の中で `{r}`、`{s}` に置き換える。 -/
+def ruleSubst : List (String × String) := [("(hyp)", "({r})"), ("'hyp'", "'{r}'"), ("in K", "in {s}")]
+
+def derivationTemplates : List (String × Modal.DError) := [
+  ("ruleNotInSystem p r s", .ruleNotInSystem "{p}" .hyp .K),
+  ("badShape p r", .badShape "{p}" .hyp),
+  ("wrongConclusion p r", .wrongConclusion "{p}" .hyp),
+  ("notFresh p r x", .notFresh "{p}" .hyp "{x}"),
+  ("unknownDischarge p r l", .unknownDischarge "{p}" .hyp "{l}"),
+  ("missingField p r f", .missingField "{p}" .hyp "{f}"),
+  ("openAssumption l", .openAssumption "{l}"),
+  ("unreadableFormula p r e", .unreadableFormula "{p}" .hyp "{e}")
+]
+
+/-- `step` は `DError` の文言そのものなので、表には `DError` の行として出る。 -/
+def supportTemplates : List (String × SError) := [
+  ("claimWithoutFormula c", .claimWithoutFormula "{c}"),
+  ("formulaUnreadable c r", .formulaUnreadable "{c}" "{r}"),
+  ("wrongFinalConclusion g e", .wrongFinalConclusion "{g}" "{e}"),
+  ("premiseNotInSupport p f", .premiseNotInSupport "{p}" "{f}")
+]
+
+theorem derivationTemplates_cover (e : Modal.DError) :
+    e.ctorIdx ∈ derivationTemplates.map (·.2.ctorIdx) := by
+  cases e <;> simp [derivationTemplates, Modal.DError.ctorIdx]
+
+theorem supportTemplates_cover (e : SError) :
+    e.ctorIdx = (SError.step (.openAssumption "")).ctorIdx ∨ e.ctorIdx ∈ supportTemplates.map (·.2.ctorIdx) := by
+  cases e <;> simp [supportTemplates, SError.ctorIdx]
+
+def derivationTests : List (String × Bool) := [
+  ("derivation_message_sym", (Modal.DError.ruleNotInSystem "0.1.1" .sym .S4).message ==
+    "Step 0.1.1 (sym): rule 'sym' is not available in S4"),
+  ("derivation_message_step", (SError.step (.openAssumption "h")).message == "Assumption 'h' is never discharged")
+]
+
+def derivationReadmeTable : IO (List (String × Bool)) :=
+  checkTable "readme_derivation_message_table" "<!-- derivation-messages:begin -->" "<!-- derivation-messages:end -->"
+    ((derivationTemplates.map fun (sig, e) =>
+        let msg := ruleSubst.foldl (fun m (x, y) => m.replace x y) e.message
+        s!"| `{sig}` | `{msg}` |") ++
+     supportTemplates.map fun (sig, e) => s!"| `{sig}` | `{e.message}` |")
+
 def all : IO (List (String × Bool)) :=
-  return tests ++ matchTests ++ (← readmeTable) ++ (← matchReadmeTable)
+  return tests ++ matchTests ++ derivationTests ++ (← readmeTable) ++ (← matchReadmeTable) ++
+    (← derivationReadmeTable)
 
 end Test.ErrorTest

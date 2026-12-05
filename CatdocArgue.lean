@@ -32,3 +32,4 @@ import CatdocArgue.Modal.SemanticsLemmas
 import CatdocArgue.Modal.Derivation
 import CatdocArgue.Modal.Check
 import CatdocArgue.Modal.Soundness
+import CatdocArgue.Modal.Support

@@ -1,0 +1,56 @@
+{
+  "claims": [
+    {
+      "id": "c1",
+      "text": "G が成り立つ",
+      "role": "premise",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "§1"
+      },
+      "formula": "G"
+    },
+    {
+      "id": "c2",
+      "text": "H が成り立つ",
+      "role": "conclusion",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "§2"
+      },
+      "formula": "H"
+    }
+  ],
+  "supports": [
+    {
+      "id": "s1",
+      "premises": [
+        "c1"
+      ],
+      "conclusion": "c2",
+      "origin": {
+        "kind": "document",
+        "location": "§2"
+      },
+      "derivation": {
+        "rule": "impE",
+        "world": "@",
+        "formula": "H",
+        "from": [
+          {
+            "rule": "premise",
+            "world": "@",
+            "formula": "(imp G H)"
+          },
+          {
+            "rule": "premise",
+            "world": "@",
+            "formula": "G"
+          }
+        ]
+      }
+    }
+  ]
+}

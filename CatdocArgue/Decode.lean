@@ -8,7 +8,10 @@ is named `$` (`$: expected object`).
 
 Optional fields (`discharges`, `conceded`, `speaker`, `formula`, `objections`, `replies`, `limit`,
 `schemeMatches`, and `roles` / `arrows` of a match) take their default (`[]`, `false`, none, none, `[]`, `[]`, `20`,
-`[]`, `{}`, `{}`) when absent or JSON `null`. A tree is at most 1000 levels deep. `limit` must be an integer from 1 to 100
+`[]`, `{}`, `{}`) when absent or JSON `null`; so do `system` (`S5`), `derivation` of a support (none), and `from`,
+`label`, `discharges`, `fresh`, `term` of a derivation step (`[]`, none, `[]`, none, none). A tree and a derivation
+are at most 1000 levels deep. The formulas of a derivation are kept as written; they are read when the derivation is
+checked, and a formula that cannot be read is reported for that support only. `limit` must be an integer from 1 to 100
 written without a fraction or an exponent. Unknown keys are ignored. -/
 
 namespace CatdocArgue
@@ -128,12 +131,48 @@ private def claim (path : String) (j : Json) : D Claim := do
          side := ← side (child path "side") (← req fs path "side"),
          speaker, origin := ← origin (child path "origin") (← req fs path "origin"), formula }
 
+private def optStr (fs : Array (String × Json)) (path k : String) : D (Option String) :=
+  match optField? fs k with
+  | none => .ok none
+  | some j => some <$> asStr (child path k) j
+
+private def ruleNames : String := ", ".intercalate (Modal.Rule.all.map (·.name))
+
+/-- 節の結論:`"rel": [w, v]` か、`"world"` と `"formula"`。 -/
+private def stated (path : String) (fs : Array (String × Json)) : D Modal.Stated :=
+  match optField? fs "rel" with
+  | some j =>
+    if (optField? fs "world").isSome || (optField? fs "formula").isSome then
+      fail path "expected either rel or world and formula, not both"
+    else do
+      let xs ← asArr (child path "rel") j
+      match xs.toList with
+      | [w, v] => pure (.rel (← asStr s!"{child path "rel"}[0]" w) (← asStr s!"{child path "rel"}[1]" v))
+      | _ => fail (child path "rel") "expected two world names"
+  | none => do pure (.holds (← reqStr fs path "world") (← reqStr fs path "formula"))
+
+/-- 導出の木の節。深さは `fuel`(1000)まで。 -/
+def dnode : Nat → String → Json → D Modal.DNode
+  | 0, path, _ => fail path "derivation is deeper than 1000"
+  | n + 1, path, j => do
+    let fs ← asObj path j
+    let name ← reqStr fs path "rule"
+    let rule ← match Modal.Rule.ofName? name with
+      | some r => pure r
+      | none => fail (child path "rule") s!"expected one of {ruleNames}"
+    pure { rule, concl := ← stated path fs, kids := ← optList fs path "from" (dnode n),
+           label := ← optStr fs path "label", discharges := ← optList fs path "discharges" asStr,
+           fresh := ← optStr fs path "fresh", term := ← optStr fs path "term" }
+
 private def support (path : String) (j : Json) : D Support := do
   let fs ← asObj path j
+  let derivation ← match optField? fs "derivation" with
+    | none => pure none
+    | some d => some <$> dnode 1000 (child path "derivation") d
   pure { id := ← reqStr fs path "id", premises := ← idList fs path "premises",
          conclusion := ← reqStr fs path "conclusion",
          discharges := ← optList fs path "discharges" asStr,
-         origin := ← origin (child path "origin") (← req fs path "origin") }
+         origin := ← origin (child path "origin") (← req fs path "origin"), derivation }
 
 private def objection (path : String) (j : Json) : D Objection := do
   let fs ← asObj path j
@@ -197,6 +236,16 @@ private def schemeMatch (path : String) (j : Json) : D SchemeMatch := do
          roles := ← optObj fs path "roles" asStr,
          arrows := ← optObj fs path "arrows" (tree 1000) }
 
+/-- `system`:`K`、`T`、`S4`、`S5` のどれか。なければ `S5`。 -/
+private def system (fs : Array (String × Json)) : D Modal.System :=
+  match optField? fs "system" with
+  | none => .ok .S5
+  | some (.str "K") => .ok .K
+  | some (.str "T") => .ok .T
+  | some (.str "S4") => .ok .S4
+  | some (.str "S5") => .ok .S5
+  | some _ => fail "system" "expected one of K, T, S4, S5"
+
 def argument (j : Json) : D Argument := do
   let fs ← asObj "$" j
   pure { claims := ← reqList fs "" "claims" claim,
@@ -204,7 +253,8 @@ def argument (j : Json) : D Argument := do
          objections := ← optList fs "" "objections" objection,
          replies := ← optList fs "" "replies" reply,
          limit := ← limit fs,
-         schemeMatches := ← optList fs "" "schemeMatches" schemeMatch }
+         schemeMatches := ← optList fs "" "schemeMatches" schemeMatch,
+         system := ← system fs }
 
 end Decode
 

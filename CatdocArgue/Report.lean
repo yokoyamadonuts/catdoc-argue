@@ -2,11 +2,12 @@ import CatdocArgue.Proofs.WellFormed
 import CatdocArgue.Verify.Findings
 import CatdocArgue.Verify.Tree
 import CatdocArgue.Verify.Match
+import CatdocArgue.Modal.Support
 
 /-! # 報告
 
 `argue a` は、入力が整っていなければ誤りだけを、整っていれば、資料に書かれたものだけで計算した結果と、
-提案を含めた結果を分けて返し、論証の型との対応ごとの結果を添える。中身はどれも証明した関数の値をそのまま並べたもので、ここで判定はしない。 -/
+提案を含めた結果を分けて返し、論証の型との対応ごとの結果と、支えごとの導出の結果を添える。中身はどれも証明した関数の値をそのまま並べたもので、ここで判定はしない。 -/
 
 namespace CatdocArgue
 
@@ -46,6 +47,8 @@ structure Report where
   withProposals : Option (Findings × List (String × Tree) × Bool)
   /-- 論証の型との対応ごとの結果(入力の順)。 -/
   schemeMatches : Option (List MatchResult)
+  /-- 支えごとの導出の結果(入力の順。計画3)。 -/
+  derivations : Option (List DerivationResult)
 
 def findings (a : Argument) (v : View) : Findings where
   ungrounded := ungrounded a v
@@ -61,8 +64,10 @@ def argue (a : Argument) : Report :=
       document := some (findings a .document, unnecessaryPremises a, chokepoints a),
       withProposals := some (findings a .withProposals, alternatives a,
         (alternatives a).length == a.limit),
-      schemeMatches := some (a.schemeMatches.map (matchResult a)) }
-  | errs => { errors := errs, document := none, withProposals := none, schemeMatches := none }
+      schemeMatches := some (a.schemeMatches.map (matchResult a)),
+      derivations := some (a.supports.map (derivationResult a)) }
+  | errs => { errors := errs, document := none, withProposals := none, schemeMatches := none,
+              derivations := none }
 
 /-- 報告に誤りがないのは、入力が整っているとき、そのときに限る。 -/
 theorem argue_errors_eq_nil_iff (a : Argument) : (argue a).errors = [] ↔ a.WellFormed := by

@@ -1,0 +1,120 @@
+{
+  "claims": [
+    {
+      "id": "c1",
+      "text": "神が必然的に存在することは可能である",
+      "role": "premise",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "§1"
+      },
+      "formula": "(dia (box G)"
+    },
+    {
+      "id": "c2",
+      "text": "神は存在する",
+      "role": "conclusion",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "§2"
+      },
+      "formula": "G"
+    },
+    {
+      "id": "c3",
+      "text": "P が成り立つ",
+      "role": "premise",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "§3"
+      },
+      "formula": "P"
+    },
+    {
+      "id": "c4",
+      "text": "P か Q が成り立つ",
+      "role": "conclusion",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "§4"
+      },
+      "formula": "(or P Q)"
+    },
+    {
+      "id": "c5",
+      "text": "R が成り立つ",
+      "role": "premise",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "§5"
+      }
+    },
+    {
+      "id": "c6",
+      "text": "S が成り立つ",
+      "role": "conclusion",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "§6"
+      }
+    }
+  ],
+  "supports": [
+    {
+      "id": "s1",
+      "premises": [
+        "c1"
+      ],
+      "conclusion": "c2",
+      "origin": {
+        "kind": "document",
+        "location": "§2"
+      },
+      "derivation": {
+        "rule": "premise",
+        "world": "@",
+        "formula": "G"
+      }
+    },
+    {
+      "id": "s2",
+      "premises": [
+        "c3"
+      ],
+      "conclusion": "c4",
+      "origin": {
+        "kind": "document",
+        "location": "§4"
+      },
+      "derivation": {
+        "rule": "orI1",
+        "world": "@",
+        "formula": "(or P Q)",
+        "from": [
+          {
+            "rule": "premise",
+            "world": "@",
+            "formula": "P"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "premises": [
+        "c5"
+      ],
+      "conclusion": "c6",
+      "origin": {
+        "kind": "document",
+        "location": "§6"
+      }
+    }
+  ]
+}

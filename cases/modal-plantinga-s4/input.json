@@ -1,0 +1,87 @@
+{
+  "system": "S4",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "神が必然的に存在することは可能である",
+      "role": "premise",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "§1"
+      },
+      "formula": "(dia (box (exists x (God x))))"
+    },
+    {
+      "id": "c2",
+      "text": "神は存在する",
+      "role": "conclusion",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "§3"
+      },
+      "formula": "(exists x (God x))"
+    }
+  ],
+  "supports": [
+    {
+      "id": "s1",
+      "premises": [
+        "c1"
+      ],
+      "conclusion": "c2",
+      "origin": {
+        "kind": "document",
+        "location": "§2"
+      },
+      "derivation": {
+        "rule": "diaE",
+        "world": "@",
+        "formula": "(exists x (God x))",
+        "fresh": "v",
+        "discharges": [
+          "h1",
+          "h2"
+        ],
+        "from": [
+          {
+            "rule": "premise",
+            "world": "@",
+            "formula": "(dia (box (exists x (God x))))"
+          },
+          {
+            "rule": "boxE",
+            "world": "@",
+            "formula": "(exists x (God x))",
+            "from": [
+              {
+                "rule": "hyp",
+                "label": "h2",
+                "world": "v",
+                "formula": "(box (exists x (God x)))"
+              },
+              {
+                "rule": "sym",
+                "rel": [
+                  "v",
+                  "@"
+                ],
+                "from": [
+                  {
+                    "rule": "hyp",
+                    "label": "h1",
+                    "rel": [
+                      "@",
+                      "v"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
