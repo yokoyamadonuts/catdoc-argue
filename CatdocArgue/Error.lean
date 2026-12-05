@@ -1,3 +1,5 @@
+import CatdocArgue.Data
+
 /-! # 入力の整い方の誤り
 
 `AError.message` が文言の正本である。README の「誤りの文言」の表は、`Test/ErrorTest.lean` が
@@ -30,5 +32,21 @@ def AError.message : AError → String
   | .dischargesNonSupposition s c => s!"Support '{s}' discharges '{c}', which is not a supposition"
   | .aimNotObjectionPremise r c => s!"Reply '{r}' aims at '{c}', which is not a premise of its objection"
   | .tooManySuppositions n => s!"The argument has {n} suppositions; at most 16 are supported"
+
+/-- 木が型の射の像になっていない理由(`Verify/Image.lean`)。 -/
+inductive ImageError
+  /-- 節の支えがない。 -/
+  | undefinedSupport (s : String)
+  /-- 節の子の根が、支えの前提に順に一致しない。 -/
+  | wrongChildren (s : String)
+  /-- 木の根が射の出力の像でない(`got` が根、`expected` が出力の像)。 -/
+  | wrongRoot (got expected : String)
+  /-- 葉が、射の入力の像でも、前提でも、仮定でもない。 -/
+  | badLeaf (c : String)
+  /-- 射の入力でない仮定が、根で開いたまま。 -/
+  | openSupposition (c : String)
+  /-- 射の入力の像が、葉に現れない。 -/
+  | missingInput (c : String)
+  deriving Repr, DecidableEq
 
 end CatdocArgue

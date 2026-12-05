@@ -8,6 +8,7 @@ import Test.FindingsTest
 import Test.TreeTest
 import Test.ReportTest
 import Test.SchemeTest
+import Test.ImageTest
 
 /-- Runs the raw bytes of every `cases/<name>/input.json` through `CatdocArgue.runBytes`
 (what `catdoc-argue` does with stdin) and compares the result
@@ -32,7 +33,7 @@ def main : IO UInt32 := do
     (← Test.ErrorTest.all) ++ (← Test.WellFormedTest.all) ++
     (← Test.ReachTest.all) ++ (← Test.FindingsTest.all) ++
     (← Test.TreeTest.all) ++ (← Test.ReportTest.all) ++
-    (← Test.SchemeTest.all) ++
+    (← Test.SchemeTest.all) ++ (← Test.ImageTest.all) ++
     (← runCases "cases")
   let failed := results.filter (fun (_, ok) => !ok)
   for (n, ok) in results do

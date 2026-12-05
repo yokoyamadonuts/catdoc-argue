@@ -14,6 +14,9 @@ import CatdocArgue.Proofs.Findings
 import CatdocArgue.Spec.Tree
 import CatdocArgue.Verify.Tree
 import CatdocArgue.Proofs.Tree
+import CatdocArgue.Spec.Image
+import CatdocArgue.Verify.Image
+import CatdocArgue.Proofs.Image
 import CatdocArgue.Scheme
 import CatdocArgue.Schemes.Builtin
 import CatdocArgue.Report
