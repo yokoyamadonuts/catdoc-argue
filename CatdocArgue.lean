@@ -27,3 +27,5 @@ import CatdocArgue.Encode
 import CatdocArgue.Export
 import CatdocArgue.Modal.Formula
 import CatdocArgue.Modal.Parse
+import CatdocArgue.Modal.Semantics
+import CatdocArgue.Modal.SemanticsLemmas
