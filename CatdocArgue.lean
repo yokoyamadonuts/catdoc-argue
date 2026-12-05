@@ -29,3 +29,5 @@ import CatdocArgue.Modal.Formula
 import CatdocArgue.Modal.Parse
 import CatdocArgue.Modal.Semantics
 import CatdocArgue.Modal.SemanticsLemmas
+import CatdocArgue.Modal.Derivation
+import CatdocArgue.Modal.Check
