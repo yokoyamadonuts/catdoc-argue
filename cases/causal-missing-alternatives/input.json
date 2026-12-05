@@ -1,0 +1,59 @@
+{
+  "claims": [
+    {
+      "id": "corr",
+      "text": "朝食を食べる生徒は成績がよい",
+      "role": "premise",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "¶1"
+      }
+    },
+    {
+      "id": "mech",
+      "text": "朝食は午前中の集中力を保つ",
+      "role": "premise",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "¶2"
+      }
+    },
+    {
+      "id": "cause",
+      "text": "朝食を食べると成績が上がる",
+      "role": "conclusion",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "¶3"
+      }
+    }
+  ],
+  "supports": [
+    {
+      "id": "s1",
+      "premises": [
+        "corr",
+        "mech"
+      ],
+      "conclusion": "cause",
+      "origin": {
+        "kind": "document",
+        "location": "¶3"
+      }
+    }
+  ],
+  "schemeMatches": [
+    {
+      "id": "m1",
+      "scheme": "causal",
+      "roles": {
+        "correlation": "corr",
+        "mechanism": "mech",
+        "causalClaim": "cause"
+      }
+    }
+  ]
+}

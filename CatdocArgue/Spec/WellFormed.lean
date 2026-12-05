@@ -39,6 +39,7 @@ def claimIds (a : Argument) : List String := a.claims.map (·.id)
 def supportIds (a : Argument) : List String := a.supports.map (·.id)
 def objectionIds (a : Argument) : List String := a.objections.map (·.id)
 def replyIds (a : Argument) : List String := a.replies.map (·.id)
+def matchIds (a : Argument) : List String := a.schemeMatches.map (·.id)
 
 /-- AI が提案した主張の ID。 -/
 def proposedClaimIds (a : Argument) : List String :=
@@ -53,7 +54,7 @@ def suppositionCount (a : Argument) : Nat :=
   (a.claims.filter fun c => c.role = .supposition).length
 
 /-- 検査を進めてよい入力。次のすべてを満たす。
-1. 4種の ID が、それぞれの種の中で重複しない(種をまたぐ重複は許す)。
+1. 5種(主張、支え、反論、応答、型との対応)の ID が、それぞれの種の中で重複しない(種をまたぐ重複は許す)。
 2. 支え、反論、応答が指す主張、支え、反論がある。
 3. 資料の要素の `location` が空でない。
 4. 資料の支え、反論、応答が、提案の主張と支えを指さない。
@@ -66,6 +67,7 @@ structure WellFormed (a : Argument) : Prop where
   supportIds_nodup : a.supportIds.Nodup
   objectionIds_nodup : a.objectionIds.Nodup
   replyIds_nodup : a.replyIds.Nodup
+  matchIds_nodup : a.matchIds.Nodup
   support_claims_defined : ∀ s ∈ a.supports, ∀ i ∈ s.claimRefs, i ∈ a.claimIds
   objection_claims_defined : ∀ o ∈ a.objections, ∀ i ∈ o.claimRefs, i ∈ a.claimIds
   objection_supports_defined : ∀ o ∈ a.objections, ∀ i ∈ o.target.supports, i ∈ a.supportIds
@@ -92,7 +94,8 @@ structure WellFormed (a : Argument) : Prop where
 def Violates (a : Argument) : AError → Prop
   | .duplicateId k i =>
     (k = "Claim" ∧ 1 < a.claimIds.count i) ∨ (k = "Support" ∧ 1 < a.supportIds.count i) ∨
-    (k = "Objection" ∧ 1 < a.objectionIds.count i) ∨ (k = "Reply" ∧ 1 < a.replyIds.count i)
+    (k = "Objection" ∧ 1 < a.objectionIds.count i) ∨ (k = "Reply" ∧ 1 < a.replyIds.count i) ∨
+    (k = "Match" ∧ 1 < a.matchIds.count i)
   | .undefinedClaim o i => i ∉ a.claimIds ∧
     ((∃ s ∈ a.supports, s.id = o ∧ i ∈ s.claimRefs) ∨
      (∃ x ∈ a.objections, x.id = o ∧ i ∈ x.claimRefs) ∨

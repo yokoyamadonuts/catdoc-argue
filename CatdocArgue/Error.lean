@@ -8,7 +8,7 @@ import CatdocArgue.Data
 namespace CatdocArgue
 
 inductive AError
-  /-- 同じ種(`Claim`、`Support`、`Objection`、`Reply`)の中で、ID が2回以上使われている。 -/
+  /-- 同じ種(`Claim`、`Support`、`Objection`、`Reply`、`Match`)の中で、ID が2回以上使われている。 -/
   | duplicateId (kind : String) (id : String)
   | undefinedClaim (owner id : String)
   | undefinedSupport (owner id : String)
@@ -48,5 +48,36 @@ inductive ImageError
   /-- 射の入力の像が、葉に現れない。 -/
   | missingInput (c : String)
   deriving Repr, DecidableEq
+
+/-- 論証の型との対応の誤り(`Verify/Match.lean`)。`m` は対応の ID、`s` は型の ID、`r` は役割、`f` は射、
+`c` は主張の ID。 -/
+inductive MError
+  | unknownScheme (m s : String)
+  | unknownRole (m s r : String)
+  | unknownArrow (m s f : String)
+  | roleUndefinedClaim (m r c : String)
+  | roleWrongKind (m r c : String) (expected : Role)
+  | arrowRoleUnmapped (m f r : String)
+  | arrowImage (m f : String) (e : ImageError)
+  | arrowMissingDischarge (m f c : String)
+  deriving Repr, DecidableEq
+
+/-- 対応の誤りの文言。README の「型との照らし合わせの誤りの文言」の表と、`Test/ErrorTest.lean` が突き合わせる。 -/
+def MError.message : MError → String
+  | .unknownScheme m s => s!"Match '{m}' refers to unknown scheme '{s}'"
+  | .unknownRole m s r => s!"Match '{m}' maps role '{r}', which scheme '{s}' does not have"
+  | .unknownArrow m s f => s!"Match '{m}' maps arrow '{f}', which scheme '{s}' does not have"
+  | .roleUndefinedClaim m r c => s!"Match '{m}' maps role '{r}' to undefined claim '{c}'"
+  | .roleWrongKind m r c k => s!"Match '{m}' maps role '{r}' to '{c}', which is not a {k.name}"
+  | .arrowRoleUnmapped m f r => s!"Match '{m}' maps arrow '{f}' but not its role '{r}'"
+  | .arrowImage m f (.undefinedSupport s) => s!"Arrow '{f}' of match '{m}' uses undefined support '{s}'"
+  | .arrowImage m f (.wrongChildren s) =>
+    s!"Arrow '{f}' of match '{m}': the children of support '{s}' do not match its premises"
+  | .arrowImage m f (.wrongRoot g e) => s!"Arrow '{f}' of match '{m}' ends at '{g}', expected '{e}'"
+  | .arrowImage m f (.badLeaf c) =>
+    s!"Arrow '{f}' of match '{m}' has leaf '{c}', which is neither an input of the arrow, a premise, nor a supposition"
+  | .arrowImage m f (.openSupposition c) => s!"Arrow '{f}' of match '{m}' leaves supposition '{c}' open"
+  | .arrowImage m f (.missingInput c) => s!"Arrow '{f}' of match '{m}' does not use its input '{c}'"
+  | .arrowMissingDischarge m f c => s!"Arrow '{f}' of match '{m}' does not discharge '{c}'"
 
 end CatdocArgue

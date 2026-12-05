@@ -1,11 +1,12 @@
 import CatdocArgue.Proofs.WellFormed
 import CatdocArgue.Verify.Findings
 import CatdocArgue.Verify.Tree
+import CatdocArgue.Verify.Match
 
 /-! # 報告
 
 `argue a` は、入力が整っていなければ誤りだけを、整っていれば、資料に書かれたものだけで計算した結果と、
-提案を含めた結果を、分けて返す。中身はどれも証明した関数の値をそのまま並べたもので、ここで判定はしない。 -/
+提案を含めた結果を分けて返し、論証の型との対応ごとの結果を添える。中身はどれも証明した関数の値をそのまま並べたもので、ここで判定はしない。 -/
 
 namespace CatdocArgue
 
@@ -18,12 +19,33 @@ structure Findings where
   reached : List String
   deriving Repr
 
+/-- 論証の型との対応1つの結果。型がなければ、誤りは `unknownScheme` だけで、ほかは空。 -/
+structure MatchResult where
+  id : String
+  scheme : String
+  errors : List MError
+  missingRoles : List String
+  missingArrows : List String
+  proposedArrows : List String
+
+def matchResult (a : Argument) (m : SchemeMatch) : MatchResult :=
+  match findScheme m.scheme with
+  | none =>
+    { id := m.id, scheme := m.scheme, errors := matchErrors a m,
+      missingRoles := [], missingArrows := [], proposedArrows := [] }
+  | some s =>
+    { id := m.id, scheme := m.scheme, errors := matchErrors a m,
+      missingRoles := missingRoles s m, missingArrows := missingArrows s m,
+      proposedArrows := proposedArrows a m }
+
 structure Report where
   errors : List AError
   /-- (共通, 要らない前提, すべての経路が通る主張) -/
   document : Option (Findings × List (String × String) × List (String × String))
   /-- (共通, 別の経路, 上限に達したか) -/
   withProposals : Option (Findings × List (String × Tree) × Bool)
+  /-- 論証の型との対応ごとの結果(入力の順)。 -/
+  schemeMatches : Option (List MatchResult)
 
 def findings (a : Argument) (v : View) : Findings where
   ungrounded := ungrounded a v
@@ -38,8 +60,9 @@ def argue (a : Argument) : Report :=
     { errors := [],
       document := some (findings a .document, unnecessaryPremises a, chokepoints a),
       withProposals := some (findings a .withProposals, alternatives a,
-        (alternatives a).length == a.limit) }
-  | errs => { errors := errs, document := none, withProposals := none }
+        (alternatives a).length == a.limit),
+      schemeMatches := some (a.schemeMatches.map (matchResult a)) }
+  | errs => { errors := errs, document := none, withProposals := none, schemeMatches := none }
 
 /-- 報告に誤りがないのは、入力が整っているとき、そのときに限る。 -/
 theorem argue_errors_eq_nil_iff (a : Argument) : (argue a).errors = [] ↔ a.WellFormed := by

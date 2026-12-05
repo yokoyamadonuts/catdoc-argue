@@ -1,0 +1,111 @@
+{
+  "claims": [
+    {
+      "id": "p",
+      "text": "すべての出来事には原因がある",
+      "role": "premise",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "§1"
+      }
+    },
+    {
+      "id": "a",
+      "text": "最初の原因がない",
+      "role": "supposition",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "§2 ¶1"
+      }
+    },
+    {
+      "id": "bot",
+      "text": "原因の列が無限に続き、矛盾する",
+      "role": "intermediate",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "§2 ¶2"
+      }
+    },
+    {
+      "id": "notA",
+      "text": "最初の原因がある",
+      "role": "conclusion",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "§2 ¶3"
+      }
+    }
+  ],
+  "supports": [
+    {
+      "id": "s1",
+      "premises": [
+        "a",
+        "p"
+      ],
+      "conclusion": "bot",
+      "origin": {
+        "kind": "document",
+        "location": "§2 ¶2"
+      }
+    },
+    {
+      "id": "s2",
+      "premises": [
+        "bot"
+      ],
+      "conclusion": "notA",
+      "origin": {
+        "kind": "document",
+        "location": "§2 ¶3"
+      },
+      "discharges": [
+        "a"
+      ]
+    }
+  ],
+  "schemeMatches": [
+    {
+      "id": "m0",
+      "scheme": "syllogism",
+      "roles": {
+        "major": "p"
+      }
+    },
+    {
+      "id": "m1",
+      "scheme": "reductio",
+      "roles": {
+        "assumption": "a",
+        "contradiction": "bot",
+        "negation": "notA"
+      },
+      "arrows": {
+        "derive": {
+          "from": [
+            {
+              "claim": "a"
+            },
+            {
+              "claim": "p"
+            }
+          ],
+          "support": "s1"
+        },
+        "conclude": {
+          "from": [
+            {
+              "claim": "bot"
+            }
+          ],
+          "support": "s2"
+        }
+      }
+    }
+  ]
+}

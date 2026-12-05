@@ -1,0 +1,79 @@
+{
+  "claims": [
+    {
+      "id": "opt",
+      "text": "PostgreSQL、MySQL、DynamoDB の3つを候補にする",
+      "role": "premise",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "§2 Options"
+      }
+    },
+    {
+      "id": "eval",
+      "text": "PostgreSQL がいちばん合っている",
+      "role": "intermediate",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "§3 Evaluation"
+      }
+    },
+    {
+      "id": "dec",
+      "text": "PostgreSQL を採用する",
+      "role": "conclusion",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "§4 Decision"
+      }
+    }
+  ],
+  "supports": [
+    {
+      "id": "s1",
+      "premises": [
+        "opt"
+      ],
+      "conclusion": "eval",
+      "origin": {
+        "kind": "document",
+        "location": "§3 Evaluation"
+      }
+    },
+    {
+      "id": "s2",
+      "premises": [
+        "eval"
+      ],
+      "conclusion": "dec",
+      "origin": {
+        "kind": "document",
+        "location": "§4 Decision"
+      }
+    }
+  ],
+  "schemeMatches": [
+    {
+      "id": "adr",
+      "scheme": "comparison",
+      "roles": {
+        "options": "opt",
+        "evaluation": "eval",
+        "decision": "dec"
+      },
+      "arrows": {
+        "decide": {
+          "from": [
+            {
+              "claim": "eval"
+            }
+          ],
+          "support": "s2"
+        }
+      }
+    }
+  ]
+}

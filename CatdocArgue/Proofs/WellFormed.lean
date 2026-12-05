@@ -31,10 +31,11 @@ theorem mem_wellFormedErrors_iff (a : Argument) (e : AError) :
       AError.tooManySuppositions.injEq, reduceCtorEq, and_false, exists_false, false_or, or_false]
   case duplicateId k i =>
     constructor
-    · rintro (((⟨_, -, h, rfl, rfl⟩ | ⟨_, -, h, rfl, rfl⟩) | ⟨_, -, h, rfl, rfl⟩) |
-        ⟨_, -, h, rfl, rfl⟩) <;> simp [h]
-    · rintro (⟨rfl, h⟩ | ⟨rfl, h⟩ | ⟨rfl, h⟩ | ⟨rfl, h⟩)
-      · exact .inl (.inl (.inl ⟨_, count_pos_of_one_lt h, h, rfl, rfl⟩))
+    · rintro ((((⟨_, -, h, rfl, rfl⟩ | ⟨_, -, h, rfl, rfl⟩) | ⟨_, -, h, rfl, rfl⟩) |
+        ⟨_, -, h, rfl, rfl⟩) | ⟨_, -, h, rfl, rfl⟩) <;> simp [h]
+    · rintro (⟨rfl, h⟩ | ⟨rfl, h⟩ | ⟨rfl, h⟩ | ⟨rfl, h⟩ | ⟨rfl, h⟩)
+      · exact .inl (.inl (.inl (.inl ⟨_, count_pos_of_one_lt h, h, rfl, rfl⟩)))
+      · exact .inl (.inl (.inl (.inr ⟨_, count_pos_of_one_lt h, h, rfl, rfl⟩)))
       · exact .inl (.inl (.inr ⟨_, count_pos_of_one_lt h, h, rfl, rfl⟩))
       · exact .inl (.inr ⟨_, count_pos_of_one_lt h, h, rfl, rfl⟩)
       · exact .inr ⟨_, count_pos_of_one_lt h, h, rfl, rfl⟩
@@ -112,11 +113,12 @@ theorem wellFormed_iff (a : Argument) : a.WellFormed ↔ ∀ e, ¬ a.Violates e 
   · intro w e hv
     cases e <;> simp only [Argument.Violates] at hv
     case duplicateId k i =>
-      rcases hv with ⟨-, h⟩ | ⟨-, h⟩ | ⟨-, h⟩ | ⟨-, h⟩
+      rcases hv with ⟨-, h⟩ | ⟨-, h⟩ | ⟨-, h⟩ | ⟨-, h⟩ | ⟨-, h⟩
       · exact not_one_lt_count_of_nodup w.claimIds_nodup i h
       · exact not_one_lt_count_of_nodup w.supportIds_nodup i h
       · exact not_one_lt_count_of_nodup w.objectionIds_nodup i h
       · exact not_one_lt_count_of_nodup w.replyIds_nodup i h
+      · exact not_one_lt_count_of_nodup w.matchIds_nodup i h
     case undefinedClaim o i =>
       rcases hv with ⟨hn, ⟨x, hx, -, hi⟩ | ⟨x, hx, -, hi⟩ | ⟨x, hx, -, hi⟩⟩
       · exact hn (w.support_claims_defined x hx i hi)
@@ -157,7 +159,9 @@ theorem wellFormed_iff (a : Argument) : a.WellFormed ↔ ∀ e, ¬ a.Violates e 
       objectionIds_nodup := nodup_of_forall fun i hi =>
         h (.duplicateId "Objection" i) (.inr (.inr (.inl ⟨rfl, hi⟩)))
       replyIds_nodup := nodup_of_forall fun i hi =>
-        h (.duplicateId "Reply" i) (.inr (.inr (.inr ⟨rfl, hi⟩)))
+        h (.duplicateId "Reply" i) (.inr (.inr (.inr (.inl ⟨rfl, hi⟩))))
+      matchIds_nodup := nodup_of_forall fun i hi =>
+        h (.duplicateId "Match" i) (.inr (.inr (.inr (.inr ⟨rfl, hi⟩))))
       support_claims_defined := fun x hx i hi => Classical.byContradiction fun hn =>
         h (.undefinedClaim x.id i) ⟨hn, .inl ⟨x, hx, rfl, hi⟩⟩
       objection_claims_defined := fun x hx i hi => Classical.byContradiction fun hn =>

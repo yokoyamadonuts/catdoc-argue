@@ -74,13 +74,53 @@ structure Reply where
   origin : Origin
   deriving Repr, DecidableEq
 
+/-- 支えの木。葉は主張、節は支えで、節の子は支えの前提に順に対応する。多圏の射の合成を書き下したもの。 -/
+inductive Tree
+  | leaf (claim : String)
+  | node (support : String) (kids : List Tree)
+
+mutual
+def Tree.decEq : (s t : Tree) → Decidable (s = t)
+  | .leaf a, .leaf b =>
+    if h : a = b then isTrue (h ▸ rfl) else isFalse (fun e => by cases e; exact h rfl)
+  | .leaf _, .node _ _ => isFalse (fun e => by cases e)
+  | .node _ _, .leaf _ => isFalse (fun e => by cases e)
+  | .node a ks, .node b ls =>
+    if h : a = b then
+      match Tree.decEqList ks ls with
+      | isTrue h' => isTrue (by subst h; subst h'; rfl)
+      | isFalse h' => isFalse (fun e => by cases e; exact h' rfl)
+    else isFalse (fun e => by cases e; exact h rfl)
+def Tree.decEqList : (ks ls : List Tree) → Decidable (ks = ls)
+  | [], [] => isTrue rfl
+  | [], _ :: _ => isFalse (fun e => by cases e)
+  | _ :: _, [] => isFalse (fun e => by cases e)
+  | k :: ks, l :: ls =>
+    match Tree.decEq k l, Tree.decEqList ks ls with
+    | isTrue h1, isTrue h2 => isTrue (by subst h1; subst h2; rfl)
+    | isFalse h1, _ => isFalse (fun e => by cases e; exact h1 rfl)
+    | _, isFalse h2 => isFalse (fun e => by cases e; exact h2 rfl)
+end
+
+instance : DecidableEq Tree := Tree.decEq
+
+/-- 論証の型との対応:型の役割 → 主張(`roles`)、型の射 → 支えの木(`arrows`)。どちらも一部だけでよい。 -/
+structure SchemeMatch where
+  id : String
+  scheme : String
+  roles : List (String × String)
+  arrows : List (String × Tree)
+  deriving DecidableEq
+
 structure Argument where
   claims : List Claim
   supports : List Support
   objections : List Objection
   replies : List Reply
   limit : Nat
-  deriving Repr, DecidableEq
+  /-- 論証の型との対応(計画2)。 -/
+  schemeMatches : List SchemeMatch := []
+  deriving DecidableEq
 
 /-- 役割の名前(入力の JSON の値と同じ綴り)。 -/
 def Role.name : Role → String

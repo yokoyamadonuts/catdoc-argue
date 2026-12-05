@@ -39,7 +39,7 @@ def expected : String :=
   "{\"document\":{\"chokepoints\":[{\"claim\":\"c4\",\"conclusion\":\"c9\"}],\"circular\":[\"c7\"]," ++
   "\"conclusionOnlyReplies\":[\"r2\"],\"reached\":[\"c9\"],\"unansweredObjections\":[\"o3\"]," ++
   "\"ungrounded\":[\"c5\"],\"unnecessaryPremises\":[{\"conclusion\":\"c9\",\"premise\":\"c2\"}]}," ++
-  "\"errors\":[]," ++
+  "\"errors\":[],\"schemeMatches\":[]," ++
   "\"withProposals\":{\"alternatives\":[{\"conclusion\":\"c9\",\"tree\":{\"from\":[{\"claim\":\"c1\"}]," ++
   "\"support\":\"s7\"}}],\"alternativesAtLimit\":false,\"circular\":[\"c7\"]," ++
   "\"conclusionOnlyReplies\":[\"r2\"],\"reached\":[\"c9\"],\"unansweredObjections\":[],\"ungrounded\":[]}}"
@@ -50,10 +50,11 @@ def dupInput : String :=
 def tests : List (String × Bool) := [
   ("report_full", argueJson input == expected),
   ("report_errors", argueJson dupInput ==
-    "{\"document\":null,\"errors\":[\"Claim 'c1' is defined more than once\"],\"withProposals\":null}"),
+    "{\"document\":null,\"errors\":[\"Claim 'c1' is defined more than once\"],\"schemeMatches\":null,\"withProposals\":null}"),
   ("report_empty", argueJson "{\"claims\":[],\"supports\":[]}" ==
     "{\"document\":{\"chokepoints\":[],\"circular\":[],\"conclusionOnlyReplies\":[],\"reached\":[]," ++
-    "\"unansweredObjections\":[],\"ungrounded\":[],\"unnecessaryPremises\":[]},\"errors\":[],\"withProposals\":" ++
+    "\"unansweredObjections\":[],\"ungrounded\":[],\"unnecessaryPremises\":[]},\"errors\":[],\"schemeMatches\":[]," ++
+    "\"withProposals\":" ++
     "{\"alternatives\":[],\"alternativesAtLimit\":false,\"circular\":[],\"conclusionOnlyReplies\":[]," ++
     "\"reached\":[],\"unansweredObjections\":[],\"ungrounded\":[]}}"),
   ("report_decode_error", argueJson "{}" == "{\"error\":\"claims: missing field\"}"),

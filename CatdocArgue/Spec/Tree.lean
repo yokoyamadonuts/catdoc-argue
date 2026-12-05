@@ -8,35 +8,6 @@ import CatdocArgue.Spec.WellFormed
 
 namespace CatdocArgue
 
-inductive Tree
-  | leaf (claim : String)
-  | node (support : String) (kids : List Tree)
-
-mutual
-def Tree.decEq : (s t : Tree) → Decidable (s = t)
-  | .leaf a, .leaf b =>
-    if h : a = b then isTrue (h ▸ rfl) else isFalse (fun e => by cases e; exact h rfl)
-  | .leaf _, .node _ _ => isFalse (fun e => by cases e)
-  | .node _ _, .leaf _ => isFalse (fun e => by cases e)
-  | .node a ks, .node b ls =>
-    if h : a = b then
-      match Tree.decEqList ks ls with
-      | isTrue h' => isTrue (by subst h; subst h'; rfl)
-      | isFalse h' => isFalse (fun e => by cases e; exact h' rfl)
-    else isFalse (fun e => by cases e; exact h rfl)
-def Tree.decEqList : (ks ls : List Tree) → Decidable (ks = ls)
-  | [], [] => isTrue rfl
-  | [], _ :: _ => isFalse (fun e => by cases e)
-  | _ :: _, [] => isFalse (fun e => by cases e)
-  | k :: ks, l :: ls =>
-    match Tree.decEq k l, Tree.decEqList ks ls with
-    | isTrue h1, isTrue h2 => isTrue (by subst h1; subst h2; rfl)
-    | isFalse h1, _ => isFalse (fun e => by cases e; exact h1 rfl)
-    | _, isFalse h2 => isFalse (fun e => by cases e; exact h2 rfl)
-end
-
-instance : DecidableEq Tree := Tree.decEq
-
 /-- 木の根の主張:葉はその主張、節は(ID が一致する最初の)支えの結論。 -/
 def Tree.root (a : Argument) : Tree → Option String
   | .leaf c => some c

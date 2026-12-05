@@ -90,7 +90,22 @@ def tests : List (String × Bool) := [
       | .error e => e == "supports: missing field" | .ok _ => false),
   ("decode_root", match decodeArgument "[]" with
       | .error e => e == "$: expected object" | .ok _ => false),
-  ("decode_broken", isErr (decodeArgument "{\"claims\":"))
+  ("decode_broken", isErr (decodeArgument "{\"claims\":")),
+  ("decode_scheme_match", (decodeArgument (withTop (",\"schemeMatches\":[{\"id\":\"m1\",\"scheme\":\"reductio\"," ++
+      "\"roles\":{\"negation\":\"c2\",\"assumption\":\"c1\"}," ++
+      "\"arrows\":{\"conclude\":{\"from\":[{\"claim\":\"c3\"}],\"support\":\"s2\"}}}]"))).toOption.map
+      (·.schemeMatches) ==
+    some [{ id := "m1", scheme := "reductio", roles := [("assumption", "c1"), ("negation", "c2")],
+            arrows := [("conclude", .node "s2" [.leaf "c3"])] }]),
+  ("decode_scheme_match_defaults", (decodeArgument (withTop
+      ",\"schemeMatches\":[{\"id\":\"m1\",\"scheme\":\"reductio\",\"roles\":null}]")).toOption.map
+      (·.schemeMatches) == some [{ id := "m1", scheme := "reductio", roles := [], arrows := [] }]),
+  ("decode_tree_without_claim", errContains (decodeArgument (withTop
+      ",\"schemeMatches\":[{\"id\":\"m1\",\"scheme\":\"reductio\",\"arrows\":{\"derive\":{\"from\":[{}],\"support\":\"s1\"}}}]"))
+      "schemeMatches[0].arrows.derive.from[0].claim"),
+  ("decode_role_not_string", errContains (decodeArgument (withTop
+      ",\"schemeMatches\":[{\"id\":\"m1\",\"scheme\":\"reductio\",\"roles\":{\"assumption\":1}}]"))
+      "schemeMatches[0].roles.assumption")
 ]
 
 def all : IO (List (String × Bool)) := pure tests

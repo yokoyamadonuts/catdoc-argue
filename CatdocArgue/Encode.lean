@@ -34,12 +34,23 @@ def encodeWithProposals : Findings × List (String × Tree) × Bool → Json
       Json.mkObj [("conclusion", .str c), ("tree", encodeTree t)]).toArray),
     ("alternativesAtLimit", .bool atLimit)]
 
-/-- `{"errors":[...],"document":...,"withProposals":...}`, compressed. -/
+def encodeMatchResult (m : MatchResult) : Json :=
+  Json.mkObj [
+    ("id", .str m.id), ("scheme", .str m.scheme),
+    ("errors", .arr (m.errors.map fun e => Json.str e.message).toArray),
+    ("valid", .bool m.errors.isEmpty),
+    ("missingRoles", strArr m.missingRoles), ("missingArrows", strArr m.missingArrows),
+    ("proposedArrows", strArr m.proposedArrows)]
+
+/-- `{"errors":[...],"document":...,"schemeMatches":...,"withProposals":...}`, compressed. -/
 def encodeReport (r : Report) : String :=
   (Json.mkObj [
     ("errors", .arr (r.errors.map fun e => Json.str e.message).toArray),
     ("document", match r.document with | some p => encodeDocument p | none => .null),
-    ("withProposals", match r.withProposals with | some w => encodeWithProposals w | none => .null)]).compress
+    ("withProposals", match r.withProposals with | some w => encodeWithProposals w | none => .null),
+    ("schemeMatches", match r.schemeMatches with
+      | some ms => .arr (ms.map encodeMatchResult).toArray
+      | none => .null)]).compress
 
 /-- `{"error":"<reason>"}`, compressed: the output when the input cannot be read. -/
 def encodeError (e : String) : String :=

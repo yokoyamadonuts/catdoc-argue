@@ -64,6 +64,59 @@ def readmeTable : IO (List (String × Bool)) := do
   for r in extra do IO.println s!"  README has an unexpected row: {r}"
   return [("readme_message_table", !afterBegin.isEmpty && rows == expected)]
 
-def all : IO (List (String × Bool)) := return tests ++ (← readmeTable)
+/-! ## 型との照らし合わせの誤りの文言(README の「型との照らし合わせの誤りの文言」) -/
+
+/-- (構成子と引数の名前, 引数の名前を入れた誤り)。`Error.lean` の順に。`roleWrongKind` の `{k}` は
+`supposition` を渡し、文言の `supposition` を `{k}` に置き換える。 -/
+def matchTemplates : List (String × MError × List (String × String)) := [
+  ("unknownScheme m s", .unknownScheme "{m}" "{s}", []),
+  ("unknownRole m s r", .unknownRole "{m}" "{s}" "{r}", []),
+  ("unknownArrow m s f", .unknownArrow "{m}" "{s}" "{f}", []),
+  ("roleUndefinedClaim m r c", .roleUndefinedClaim "{m}" "{r}" "{c}", []),
+  ("roleWrongKind m r c k", .roleWrongKind "{m}" "{r}" "{c}" .supposition, [("supposition", "{k}")]),
+  ("arrowRoleUnmapped m f r", .arrowRoleUnmapped "{m}" "{f}" "{r}", []),
+  ("arrowImage m f (undefinedSupport s)", .arrowImage "{m}" "{f}" (.undefinedSupport "{s}"), []),
+  ("arrowImage m f (wrongChildren s)", .arrowImage "{m}" "{f}" (.wrongChildren "{s}"), []),
+  ("arrowImage m f (wrongRoot g e)", .arrowImage "{m}" "{f}" (.wrongRoot "{g}" "{e}"), []),
+  ("arrowImage m f (badLeaf c)", .arrowImage "{m}" "{f}" (.badLeaf "{c}"), []),
+  ("arrowImage m f (openSupposition c)", .arrowImage "{m}" "{f}" (.openSupposition "{c}"), []),
+  ("arrowImage m f (missingInput c)", .arrowImage "{m}" "{f}" (.missingInput "{c}"), []),
+  ("arrowMissingDischarge m f c", .arrowMissingDischarge "{m}" "{f}" "{c}", [])
+]
+
+/-- `matchTemplates` は `MError` のすべての構成子を含む。 -/
+theorem matchTemplates_cover (e : MError) : e.ctorIdx ∈ matchTemplates.map (·.2.1.ctorIdx) := by
+  cases e <;> simp [matchTemplates, MError.ctorIdx]
+
+/-- `arrowImage` の行は `ImageError` のすべての構成子を含む。 -/
+theorem matchTemplates_cover_image (e : ImageError) :
+    e.ctorIdx ∈ matchTemplates.filterMap fun t =>
+      match t.2.1 with | .arrowImage _ _ ie => some ie.ctorIdx | _ => none := by
+  cases e <;> simp [matchTemplates, ImageError.ctorIdx]
+
+def matchTests : List (String × Bool) := [
+  ("match_message_wrong_kind", (MError.roleWrongKind "m1" "assumption" "x" .supposition).message ==
+    "Match 'm1' maps role 'assumption' to 'x', which is not a supposition")
+]
+
+/-- `begin` と `end` の印の間の、`| \`` で始まる行が、型紙から作った行と、順まで含めてちょうど一致する。 -/
+def checkTable (name begin «end» : String) (expected : List String) : IO (List (String × Bool)) := do
+  let text ← IO.FS.readFile "README.md"
+  let ls := text.splitOn "\n"
+  let afterBegin := (ls.dropWhile (· != begin)).drop 1
+  let block := afterBegin.takeWhile (· != «end»)
+  let rows := block.filter (·.startsWith "| `")
+  for r in expected.filter (!rows.contains ·) do IO.println s!"  README lacks: {r}"
+  for r in rows.filter (!expected.contains ·) do IO.println s!"  README has an unexpected row: {r}"
+  return [(name, !afterBegin.isEmpty && rows == expected)]
+
+def matchReadmeTable : IO (List (String × Bool)) :=
+  checkTable "readme_match_message_table" "<!-- match-messages:begin -->" "<!-- match-messages:end -->"
+    (matchTemplates.map fun (sig, e, subst) =>
+      let msg := subst.foldl (fun m (x, y) => m.replace x y) e.message
+      s!"| `{sig}` | `{msg}` |")
+
+def all : IO (List (String × Bool)) :=
+  return tests ++ matchTests ++ (← readmeTable) ++ (← matchReadmeTable)
 
 end Test.ErrorTest

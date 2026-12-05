@@ -40,6 +40,11 @@ import CatdocArgue
 -- 計画2:像の木と接ぎ合わせ(Task 2)
 #print axioms CatdocArgue.imageErrors_eq_nil_iff
 #print axioms CatdocArgue.image_graft
+-- 計画2:照らし合わせ(Task 3)
+#print axioms CatdocArgue.matchErrors_eq_nil_iff
+#print axioms CatdocArgue.matchErrors_sound
+#print axioms CatdocArgue.mem_missingRoles_iff
+#print axioms CatdocArgue.mem_missingArrows_iff
 
 /-! 3つの固定の主張を、ライブラリの外でもう一度書く。ここの `example` は、定理の型とこの主張が
 定義の展開で一致するかを型検査する。`runBytes` とその定理を一緒に書き換えても、中身が変われば

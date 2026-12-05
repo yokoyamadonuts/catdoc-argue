@@ -6,8 +6,9 @@ Errors name the path of the offending field, e.g. `claims[0].role: expected one 
 intermediate, supposition` or `supports: missing field`. Paths have no `$.` prefix; only the root itself
 is named `$` (`$: expected object`).
 
-Optional fields (`discharges`, `conceded`, `speaker`, `formula`, `objections`, `replies`, `limit`) take their
-default (`[]`, `false`, none, none, `[]`, `[]`, `20`) when absent or JSON `null`. `limit` must be an integer from 1 to 100
+Optional fields (`discharges`, `conceded`, `speaker`, `formula`, `objections`, `replies`, `limit`,
+`schemeMatches`, and `roles` / `arrows` of a match) take their default (`[]`, `false`, none, none, `[]`, `[]`, `20`,
+`[]`, `{}`, `{}`) when absent or JSON `null`. A tree is at most 1000 levels deep. `limit` must be an integer from 1 to 100
 written without a fraction or an exponent. Unknown keys are ignored. -/
 
 namespace CatdocArgue
@@ -160,13 +161,50 @@ private def limit (fs : Array (String × Json)) : D Nat :=
     | none => fail "limit" "expected an integer from 1 to 100"
   | some _ => fail "limit" "expected an integer from 1 to 100"
 
+/-- 支えの木:葉 `{"claim":"<id>"}`、節 `{"from":[<木>,...],"support":"<id>"}`。`support` があれば節。
+深さは `fuel`(1000)まで。 -/
+def tree : Nat → String → Json → D Tree
+  | 0, path, _ => fail path "tree is deeper than 1000"
+  | n + 1, path, j => do
+    let fs ← asObj path j
+    match optField? fs "support" with
+    | some sj =>
+      let sid ← asStr (child path "support") sj
+      let kids ← reqList fs path "from" (tree n)
+      pure (.node sid kids)
+    | none => pure (.leaf (← reqStr fs path "claim"))
+
+/-- オブジェクトの各値を `f` で読む(キーの辞書順)。 -/
+private def objFields {α} (path : String) (f : String → Json → D α) (j : Json) : D (List (String × α)) := do
+  let fs ← asObj path j
+  let rec go : List (String × Json) → D (List (String × α))
+    | [] => .ok []
+    | (k, v) :: rest => do
+      let x ← f (child path k) v
+      let xs ← go rest
+      pure ((k, x) :: xs)
+  go fs.toList
+
+private def optObj {α} (fs : Array (String × Json)) (path k : String) (f : String → Json → D α) :
+    D (List (String × α)) :=
+  match optField? fs k with
+  | none => .ok []
+  | some j => objFields (child path k) f j
+
+private def schemeMatch (path : String) (j : Json) : D SchemeMatch := do
+  let fs ← asObj path j
+  pure { id := ← reqStr fs path "id", scheme := ← reqStr fs path "scheme",
+         roles := ← optObj fs path "roles" asStr,
+         arrows := ← optObj fs path "arrows" (tree 1000) }
+
 def argument (j : Json) : D Argument := do
   let fs ← asObj "$" j
   pure { claims := ← reqList fs "" "claims" claim,
          supports := ← reqList fs "" "supports" support,
          objections := ← optList fs "" "objections" objection,
          replies := ← optList fs "" "replies" reply,
-         limit := ← limit fs }
+         limit := ← limit fs,
+         schemeMatches := ← optList fs "" "schemeMatches" schemeMatch }
 
 end Decode
 

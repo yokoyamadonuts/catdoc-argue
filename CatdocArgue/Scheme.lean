@@ -37,6 +37,9 @@ structure Scheme where
 /-- 射が指す役割:入力、出力、解消する役割。 -/
 def SArrow.roleRefs (f : SArrow) : List String := f.premises ++ [f.conclusion] ++ f.discharges
 
+/-- 射の端点の役割:入力と出力。 -/
+def SArrow.endpoints (f : SArrow) : List String := f.premises ++ [f.conclusion]
+
 namespace Scheme
 
 def roleIds (s : Scheme) : List String := s.roles.map (·.id)

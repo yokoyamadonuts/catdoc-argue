@@ -18,7 +18,8 @@ def dupErrors (a : Argument) : List AError :=
   (a.supportIds.flatMap fun i => emitIf (1 < a.supportIds.count i) (.duplicateId "Support" i)) ++
   (a.objectionIds.flatMap fun i =>
     emitIf (1 < a.objectionIds.count i) (.duplicateId "Objection" i)) ++
-  (a.replyIds.flatMap fun i => emitIf (1 < a.replyIds.count i) (.duplicateId "Reply" i))
+  (a.replyIds.flatMap fun i => emitIf (1 < a.replyIds.count i) (.duplicateId "Reply" i)) ++
+  (a.matchIds.flatMap fun i => emitIf (1 < a.matchIds.count i) (.duplicateId "Match" i))
 
 def refErrors (a : Argument) : List AError :=
   (a.supports.flatMap fun s => s.claimRefs.flatMap fun i =>
