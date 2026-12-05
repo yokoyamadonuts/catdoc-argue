@@ -209,19 +209,33 @@ theorem mem_unnecessaryPremises_iff {a : Argument} {c p : String} :
 
 /-! ## どこにも使われない主張 -/
 
+theorem mem_dialogueClaims {a : Argument} {y : String} :
+    y ∈ a.dialogueClaims ↔ a.UsedInDialogue y := by
+  simp only [Argument.dialogueClaims, Argument.UsedInDialogue, List.mem_append, List.mem_flatMap]
+  apply or_congr <;> apply exists_congr <;> intro x <;> apply and_congr_right <;> intro _ <;>
+    apply or_congr_right
+  · split <;> simp_all [eq_comm]
+  · split <;> simp_all [eq_comm]
+
 theorem mem_unusedClaims_iff {a : Argument} {x : String} : x ∈ unusedClaims a ↔ Unused a x := by
-  simp only [unusedClaims, mem_firstOcc, List.mem_map, List.mem_filter, decide_eq_true_eq, Unused]
+  simp only [unusedClaims, mem_firstOcc, List.mem_map, List.mem_filter, decide_eq_true_eq, Unused,
+    List.mem_append]
   constructor
-  · rintro ⟨cl, ⟨hcl, hs, hr, hc, ho, hrep⟩, rfl⟩
-    refine ⟨⟨cl, hcl, rfl, hs, hr⟩, fun c hc' hrel => ?_, ho, hrep⟩
-    have := hc c (mem_idsWithRole.mpr hc')
-    rw [relevant_iff.mpr hrel] at this
-    cases this
-  · rintro ⟨⟨cl, hcl, rfl, hs, hr⟩, hc, ho, hrep⟩
-    refine ⟨cl, ⟨hcl, hs, hr, fun c hc' => ?_, ho, hrep⟩, rfl⟩
-    cases h : relevant a cl.id c
+  · rintro ⟨cl, ⟨hcl, hs, hr, hy⟩, rfl⟩
+    refine ⟨⟨cl, hcl, rfl, hs, hr⟩, fun c hc hrel => ?_, fun y hu hrel => ?_⟩
+    · have := hy c (.inl (mem_idsWithRole.mpr hc))
+      rw [relevant_iff.mpr hrel] at this
+      cases this
+    · have := hy y (.inr (mem_dialogueClaims.mpr hu))
+      rw [relevant_iff.mpr hrel] at this
+      cases this
+  · rintro ⟨⟨cl, hcl, rfl, hs, hr⟩, hc, hu⟩
+    refine ⟨cl, ⟨hcl, hs, hr, fun y hy => ?_⟩, rfl⟩
+    cases h : relevant a cl.id y
     · rfl
-    · exact absurd (relevant_iff.mp h) (hc c (mem_idsWithRole.mp hc'))
+    · rcases hy with hy | hy
+      · exact absurd (relevant_iff.mp h) (hc y (mem_idsWithRole.mp hy))
+      · exact absurd (relevant_iff.mp h) (hu y (mem_dialogueClaims.mp hy))
 
 theorem unusedClaims_nodup (a : Argument) : (unusedClaims a).Nodup := nodup_firstOcc _
 
@@ -236,5 +250,70 @@ theorem mem_chokepoints_iff {a : Argument} {c x : String} :
     cases h : reached (a.dropClaim x) .document c
     · rfl
     · exact absurd ((reached_iff _ _ _).mp h) h4
+
+/-! ## 結論ごとの経路の要約 -/
+
+theorem onRoute_iff {a : Argument} {x c : String} :
+    onRoute a (reachSet a .document) x c = true ↔ OnRoute a x c := by
+  simp only [onRoute, Bool.and_eq_true, relevant_iff, List.any_eq_true, beq_iff_eq, OnRoute]
+  constructor
+  · rintro ⟨h, ⟨y, Γ⟩, hm, rfl⟩
+    exact ⟨h, Γ, (mem_reachSet_iff _ _ _ _).mp hm⟩
+  · rintro ⟨h, Γ, hr⟩
+    exact ⟨h, ⟨x, Γ⟩, (mem_reachSet_iff _ _ _ _).mpr hr, rfl⟩
+
+theorem mem_reachSet_nil {a : Argument} {v : View} {c : String} :
+    (c, []) ∈ reachSet a v ↔ Reached a v c := mem_reachSet_iff _ _ _ _
+
+theorem mem_routes {a : Argument} {r : Route} :
+    r ∈ routes a ↔ ∃ c, a.HasRole .document .conclusion c ∧
+      r = a.routeOf (reachSet a .document) (chokepoints a) c := by
+  simp only [routes, List.mem_map, mem_idsWithRole]
+  constructor
+  · rintro ⟨c, hc, rfl⟩; exact ⟨c, hc, rfl⟩
+  · rintro ⟨c, hc, rfl⟩; exact ⟨c, hc, rfl⟩
+
+theorem route_reached_iff {a : Argument} {r : Route} (h : r ∈ routes a) :
+    r.reached = true ↔ Reached a .document r.conclusion := by
+  obtain ⟨c, -, rfl⟩ := mem_routes.mp h
+  simp only [Argument.routeOf, decide_eq_true_eq, mem_reachSet_nil]
+
+theorem route_singleRoute_iff {a : Argument} {r : Route} (h : r ∈ routes a) :
+    r.singleRoute = true ↔ SingleRoute a r.conclusion := by
+  obtain ⟨c, hc, rfl⟩ := mem_routes.mp h
+  simp only [Argument.routeOf, Bool.and_eq_true, decide_eq_true_eq, mem_reachSet_nil, List.all_eq_true,
+    mem_idsWithRole, Bool.or_eq_true, Bool.not_eq_true', mem_chokepoints_iff, SingleRoute]
+  apply and_congr_right
+  intro _
+  constructor
+  · intro hall x hx hon
+    rcases hall x hx with hf | hch
+    · rw [onRoute_iff.mpr hon] at hf; cases hf
+    · exact hch
+  · intro hall x hx
+    cases ho : onRoute a (reachSet a .document) x c
+    · exact .inl rfl
+    · exact .inr (hall x hx (onRoute_iff.mp ho))
+
+theorem route_mem_blockedBy_iff {a : Argument} {r : Route} {x : String} (h : r ∈ routes a) :
+    x ∈ r.blockedBy ↔ Blocking a r.conclusion x := by
+  obtain ⟨c, -, rfl⟩ := mem_routes.mp h
+  simp only [Argument.routeOf, Blocking]
+  split
+  · next hr => simp only [List.not_mem_nil, false_iff]; exact fun hb => hb.1 (mem_reachSet_nil.mp hr)
+  · next hr =>
+    replace hr := mt mem_reachSet_nil.mpr hr
+    simp only [mem_firstOcc, List.mem_map, List.mem_filter, decide_eq_true_eq, relevant_iff]
+    constructor
+    · rintro ⟨cl, ⟨hcl, hrel, hp, hs, hsup⟩, rfl⟩
+      exact ⟨hr, hrel, cl, hcl, rfl, hp, hs, hsup⟩
+    · rintro ⟨-, hrel, cl, hcl, rfl, hp, hs, hsup⟩
+      exact ⟨cl, ⟨hcl, hrel, hp, hs, hsup⟩, rfl⟩
+
+theorem routes_conclusions (a : Argument) :
+    (routes a).map (·.conclusion) = a.idsWithRole .document .conclusion := by
+  simp only [routes, List.map_map]
+  conv => rhs; rw [← List.map_id (a.idsWithRole .document .conclusion)]
+  rfl
 
 end CatdocArgue

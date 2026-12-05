@@ -1,0 +1,47 @@
+{
+  "claims": [
+    {
+      "id": "p",
+      "text": "前提",
+      "role": "premise",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "§1"
+      }
+    },
+    {
+      "id": "m1",
+      "text": "支えのない中間の主張",
+      "role": "intermediate",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "§1"
+      }
+    },
+    {
+      "id": "c",
+      "text": "結論",
+      "role": "conclusion",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "§1"
+      }
+    }
+  ],
+  "supports": [
+    {
+      "id": "s3",
+      "premises": [
+        "m1"
+      ],
+      "conclusion": "c",
+      "origin": {
+        "kind": "document",
+        "location": "§1"
+      }
+    }
+  ]
+}

@@ -131,8 +131,14 @@ AI は、型の役割を資料の主張に、型の射を資料の支えの木�
 | `mem_circular_iff` | 論点先取として返すのは、ちょうど、支えをたどって自分自身に戻る主張(`Relation.TransGen`)。 |
 | `mem_unanswered_iff` | 応答のない反論として返すのは、ちょうど、認めた印がなく、どの応答もない反論。 |
 | `mem_conclusionOnly_iff` | 結論だけを攻める応答として返すのは、ちょうど、攻める先が反論の結論である応答。 |
-| `mem_unnecessaryPremises_iff` | 要らない前提として返す組 `(c, p)` は、ちょうど、資料の結論 `c` に資料に書かれたものだけで届き、前提 `p` を除いてもなお届くもの。 |
+| `relevant_iff` | `relevant a x c = true` は、ちょうど `Relevant a x c`(主張 `x` から、資料の支えの前提 → 結論の矢印をたどって `c` に行き着く。`x = c` も含む。`Relation.ReflTransGen`)。 |
+| `mem_unnecessaryPremises_iff` | 要らない前提として返す組 `(c, p)` は、ちょうど、資料の結論 `c` に資料に書かれたものだけで届き、前提 `p` は `c` に関わり、`p` を除いてもなお届くもの。 |
 | `mem_chokepoints_iff` | すべての経路が通る主張として返す組 `(c, x)` は、ちょうど、資料の結論 `c` に資料に書かれたものだけで届き、中間の主張 `x` を除くと届かなくなるもの。 |
+| `mem_unusedClaims_iff` | どこにも使われない主張として返すのは、ちょうど、立場が論じる側で役割が前提か中間の資料の主張のうち、役割が結論のどの主張にも関わらず、資料の反論と応答が使う主張(前提、攻める先、応答の `aim`)のどれにも関わらないもの。 |
+| `route_reached_iff` | 経路の要約の `reached` は、ちょうど、その結論に資料に書かれたものだけで届くこと。 |
+| `route_singleRoute_iff` | 経路の要約の `singleRoute` は、ちょうど `SingleRoute`:結論に届き、経路の上にある(結論に関わり、ある開いた仮定のもとで届く)中間の主張が、どれもすべての経路が通る主張であること。 |
+| `route_mem_blockedBy_iff` | 経路の要約の `blockedBy` に返すのは、ちょうど `Blocking`:結論に届かず、結論に関わる資料の主張で、役割が前提でも仮定でもなく、資料のどの支えの結論でもないもの。 |
+| `routes_conclusions` | 経路の要約は、資料の役割が結論の主張ごとに、入力の順に1つずつ並ぶ。 |
 | `alternatives_sound` | 別の経路として返す木は、どれも、提案も含めた見方で結論に届き(葉は前提か仮定、仮定はすべて解消、1本の道で同じ主張を2回使わない)、提案の支えを1つ以上使う。 |
 | `alternatives_complete` | 返した数が `limit` より少なければ、そのような木をすべて返している。 |
 | `alternatives_nodup` | 別の経路に重複はない。 |
@@ -152,7 +158,7 @@ AI は、型の役割を資料の主張に、型の射を資料の支えの木�
 | `support_checked_sound` | 検査済みの支えは、体系のクラスに入るどのモデル、パラメータのどの解釈、どの世界 `w` でも、前提の主張の式がすべて `w` で成り立てば、結論の主張の式が `w` で成り立つ(設計資料の目標3の定理)。 |
 | `run_eq_argueJson`、`argueJson_eq`、`runBytes_eq` | 標準入力のバイト列から `decodeRequest` → `argue` → `encodeReport`(型の一覧なら `encodeSchemes builtinSchemes`)までを、定義の展開(`rfl`)で固定する。 |
 
-ほかに、`mem_wellFormedErrors_iff`(返す誤りは、ちょうど違反のある誤り)、`ungrounded_nodup` などの重複なし、`alternatives_length_le`(別の経路は `limit` 個以下)、`argue_errors_eq_nil_iff`(報告の `errors` が空なのは入力が整っているとき、そのときに限る)を証明し、公理の検査に載せている。
+ほかに、`mem_wellFormedErrors_iff`(返す誤りは、ちょうど違反のある誤り)、`ungrounded_nodup`、`unusedClaims_nodup` などの重複なし、`alternatives_length_le`(別の経路は `limit` 個以下)、`argue_errors_eq_nil_iff`(報告の `errors` が空なのは入力が整っているとき、そのときに限る)を証明し、公理の検査に載せている。
 
 証明していないこともある。誤りの文言(`AError.message`)が引数を正しく書き出すことは、証明ではなく `lake test` の表で確かめる。報告(`argue`)は、証明した関数の値をそのまま並べるだけで、ここに判定はない。出力の各配列の順(入力の順)は、定理の外である。
 導出の検査で証明していないのは、完全性(正しい導出なら通ること)と、`missingPremises` と誤りの並びが過不足ないこと。どちらも `lake test` と `cases/` で確かめる。
@@ -224,8 +230,9 @@ CI(`.github/workflows/ci.yml`)の job は3つ。`lean`(1、3、4 と `lake test`
                 {"errors":["Step 0.1.1 (sym): rule 'sym' is not available in S4"],"missingPremises":[],"status":"failed","support":"s2"},
                 {"errors":[],"missingPremises":[],"status":"unchecked","support":"s3"}],
  "document":{"chokepoints":[{"claim":"c4","conclusion":"c9"}],"circular":["c7"],"conclusionOnlyReplies":["r2"],
-             "reached":["c9"],"unansweredObjections":["o3"],"ungrounded":["c5"],
-             "unnecessaryPremises":[{"conclusion":"c9","premise":"c2"}]},
+             "reached":["c9"],"routes":[{"blockedBy":[],"conclusion":"c9","reached":true,"singleRoute":true}],
+             "unansweredObjections":["o3"],"ungrounded":["c5"],
+             "unnecessaryPremises":[],"unusedClaims":["c2","c5","c7"]},
  "errors":[],
  "withProposals":{"alternatives":[{"conclusion":"c9","tree":{"from":[{"claim":"c1"}],"support":"s7"}}],
                   "alternativesAtLimit":false,"circular":["c7"],"conclusionOnlyReplies":["r2"],"reached":["c9"],
@@ -239,6 +246,9 @@ CI(`.github/workflows/ci.yml`)の job は3つ。`lean`(1、3、4 と `lake test`
 - `errors` が空でなければ、入力が整っていないので検査を進めず、`document`、`withProposals`、`schemeMatches`、`derivations` は `null`。
 - `derivations` は支えごとの導出の結果(入力の順。すべての支えについて)。`status` は `checked`(検査済み)、`failed`(この導出は検査を通らなかった)、`unchecked`(導出がない)。`missingPremises` は、`premise` の葉の式のうち支えの前提の主張のどれとも一致しないもの(書かれていない前提の候補。入力の綴りのまま、重なりを除く)。段の位置は、根を `0` とし、`from` の何番目かを `.` でつないだもの(`0.1.0`)。
 - `reached` は、見方の中の結論の主張のうち、届くもの。
+- `unnecessaryPremises` は、資料の結論ごとに、その結論に関わり(支えの矢印をたどって結論に行き着き)、除いてもなお届く前提。結論に関わらない前提は出さない(それは `unusedClaims` に出る)。
+- `unusedClaims` は、論じる側の前提と中間の主張のうち、どの結論にも関わらず、資料の反論と応答が使う主張(前提、攻める先の主張、応答の `aim` の主張)のどれにも関わらないもの(入力の順)。支えをたどって応答の前提に行き着く主張は、使われているとする。
+- `routes` は、資料の結論ごとの経路の要約(入力の順)。`reached` は届くか。`singleRoute` は、届き、かつ経路の上にある中間の主張がすべて `chokepoints` に出る(経路が1本)とき `true`。帰謬法の中の主張のように、開いた仮定のもとでしか届かない主張も経路の上に数える。`blockedBy` は、届かない結論に関わる主張のうち、前提でも仮定でもなく、資料のどの支えの結論でもないもの(道をふさいでいる主張)。届く結論では `[]`、届かない結論の `singleRoute` は `false`。届かないのに `blockedBy` が `[]` なら、原因は仮定の解消し忘れか、循環だけの支えである。
 - 木は、葉が `{"claim":"<id>"}`、節が `{"from":[<木>,...],"support":"<id>"}`。`from` は支えの前提の順。
 - `alternativesAtLimit` は、別の経路の数が `limit` に等しいとき `true`(打ち切ったかもしれない)。
 - 各配列の順は入力の順。組の配列は、結論の入力順、次に相手の入力順。`alternatives` は結論の入力順、同じ結論の中では列挙の順(葉を先に、次に支えを入力の順に試す)。同じ入力にはいつも同じ出力。

@@ -1,0 +1,109 @@
+{
+  "claims": [
+    {
+      "id": "p",
+      "text": "前提",
+      "role": "premise",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "§1"
+      }
+    },
+    {
+      "id": "q",
+      "text": "どこにも使われない前提",
+      "role": "premise",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "§1"
+      }
+    },
+    {
+      "id": "x",
+      "text": "反論の前提",
+      "role": "premise",
+      "side": "opponent",
+      "origin": {
+        "kind": "document",
+        "location": "§1"
+      }
+    },
+    {
+      "id": "y",
+      "text": "応答の前提",
+      "role": "premise",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "§1"
+      }
+    },
+    {
+      "id": "z",
+      "text": "どこにも使われない中間の主張",
+      "role": "intermediate",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "§1"
+      }
+    },
+    {
+      "id": "c",
+      "text": "結論",
+      "role": "conclusion",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "§1"
+      }
+    }
+  ],
+  "supports": [
+    {
+      "id": "s1",
+      "premises": [
+        "p"
+      ],
+      "conclusion": "c",
+      "origin": {
+        "kind": "document",
+        "location": "§1"
+      }
+    }
+  ],
+  "objections": [
+    {
+      "id": "o1",
+      "premises": [
+        "x"
+      ],
+      "target": {
+        "kind": "claim",
+        "id": "c"
+      },
+      "origin": {
+        "kind": "document",
+        "location": "§2"
+      }
+    }
+  ],
+  "replies": [
+    {
+      "id": "r1",
+      "premises": [
+        "y"
+      ],
+      "objection": "o1",
+      "aim": {
+        "kind": "link"
+      },
+      "origin": {
+        "kind": "document",
+        "location": "§3"
+      }
+    }
+  ]
+}

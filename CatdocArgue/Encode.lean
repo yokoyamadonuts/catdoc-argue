@@ -21,12 +21,19 @@ def encodeFindings (f : Findings) (extra : List (String × Json)) : Json :=
     ("conclusionOnlyReplies", strArr f.conclusionOnly),
     ("reached", strArr f.reached)] ++ extra)
 
-def encodeDocument : Findings × List (String × String) × List (String × String) → Json
-  | (f, unnecessary, choke) => encodeFindings f [
+def encodeRoute (r : Route) : Json :=
+  Json.mkObj [("conclusion", .str r.conclusion), ("reached", .bool r.reached),
+    ("singleRoute", .bool r.singleRoute), ("blockedBy", strArr r.blockedBy)]
+
+def encodeDocument :
+    Findings × List (String × String) × List (String × String) × List Route × List String → Json
+  | (f, unnecessary, choke, rs, unused) => encodeFindings f [
     ("unnecessaryPremises", .arr (unnecessary.map fun (c, p) =>
       Json.mkObj [("conclusion", .str c), ("premise", .str p)]).toArray),
     ("chokepoints", .arr (choke.map fun (c, x) =>
-      Json.mkObj [("conclusion", .str c), ("claim", .str x)]).toArray)]
+      Json.mkObj [("conclusion", .str c), ("claim", .str x)]).toArray),
+    ("routes", .arr (rs.map encodeRoute).toArray),
+    ("unusedClaims", strArr unused)]
 
 def encodeWithProposals : Findings × List (String × Tree) × Bool → Json
   | (f, alts, atLimit) => encodeFindings f [

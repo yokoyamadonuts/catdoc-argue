@@ -73,16 +73,51 @@ def unnecessaryPremises (a : Argument) : List (String × String) :=
   (a.pairsByDrop (a.dropReach (a.idsWithRole .document .premise)) id).filter fun cp =>
     relevant a cp.2 cp.1
 
+/-- 資料の反論と応答が使う主張(前提、攻める先の主張、応答の `aim` の主張)。 -/
+def Argument.dialogueClaims (a : Argument) : List String :=
+  (a.objectionsIn .document).flatMap (fun o => o.premises ++ match o.target with
+    | .claim y => [y]
+    | .support _ => []) ++
+  (a.repliesIn .document).flatMap (fun r => r.premises ++ match r.aim with
+    | .premise y => [y]
+    | _ => [])
+
 /-- どこにも使われない主張(入力の順、重複なし)。 -/
 def unusedClaims (a : Argument) : List String :=
   firstOcc (((a.claimsIn .document).filter fun cl =>
     cl.side = .proponent ∧ (cl.role = .premise ∨ cl.role = .intermediate) ∧
-      (∀ c ∈ a.idsWithRole .document .conclusion, relevant a cl.id c = false) ∧
-      (∀ o ∈ a.objectionsIn .document, cl.id ∉ o.premises ∧ o.target ≠ .claim cl.id) ∧
-      (∀ r ∈ a.repliesIn .document, cl.id ∉ r.premises ∧ r.aim ≠ .premise cl.id)).map (·.id))
+      ∀ y ∈ a.idsWithRole .document .conclusion ++ a.dialogueClaims, relevant a cl.id y = false).map (·.id))
 
 /-- (結論, 主張)。結論の入力順、次に主張の入力順。 -/
 def chokepoints (a : Argument) : List (String × String) :=
   a.pairsByDrop (a.dropReach (a.idsWithRole .document .intermediate)) (!·)
+
+/-- 資料の結論1つの経路の要約。 -/
+structure Route where
+  conclusion : String
+  reached : Bool
+  singleRoute : Bool
+  blockedBy : List String
+  deriving Repr, DecidableEq
+
+/-- `x` が `c` に関わり、`S`(資料の `reachSet`)のある組の主張である。 -/
+def onRoute (a : Argument) (S : List (String × List String)) (x c : String) : Bool :=
+  relevant a x c && S.any (·.1 == x)
+
+/-- 結論 `c` の経路の要約。`S` は資料の `reachSet`、`ch` は `chokepoints a`(結論ごとに計算し直さない)。 -/
+def Argument.routeOf (a : Argument) (S : List (String × List String)) (ch : List (String × String))
+    (c : String) : Route :=
+  { conclusion := c,
+    reached := decide ((c, []) ∈ S),
+    singleRoute := decide ((c, []) ∈ S) &&
+      (a.idsWithRole .document .intermediate).all fun x => !onRoute a S x c || decide ((c, x) ∈ ch),
+    blockedBy := if (c, []) ∈ S then [] else
+      firstOcc (((a.claimsIn .document).filter fun cl =>
+        relevant a cl.id c = true ∧ cl.role ≠ .premise ∧ cl.role ≠ .supposition ∧
+          ∀ s ∈ a.supportsIn .document, s.conclusion ≠ cl.id).map (·.id)) }
+
+/-- 資料の結論ごとの経路の要約(入力の順)。 -/
+def routes (a : Argument) : List Route :=
+  (a.idsWithRole .document .conclusion).map (a.routeOf (reachSet a .document) (chokepoints a))
 
 end CatdocArgue

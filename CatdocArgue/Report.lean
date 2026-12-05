@@ -41,8 +41,8 @@ def matchResult (a : Argument) (m : SchemeMatch) : MatchResult :=
 
 structure Report where
   errors : List AError
-  /-- (共通, 要らない前提, すべての経路が通る主張) -/
-  document : Option (Findings × List (String × String) × List (String × String))
+  /-- (共通, 要らない前提, すべての経路が通る主張, 結論ごとの経路の要約, どこにも使われない主張) -/
+  document : Option (Findings × List (String × String) × List (String × String) × List Route × List String)
   /-- (共通, 別の経路, 上限に達したか) -/
   withProposals : Option (Findings × List (String × Tree) × Bool)
   /-- 論証の型との対応ごとの結果(入力の順)。 -/
@@ -61,7 +61,8 @@ def argue (a : Argument) : Report :=
   match wellFormedErrors a with
   | [] =>
     { errors := [],
-      document := some (findings a .document, unnecessaryPremises a, chokepoints a),
+      document := some (findings a .document, unnecessaryPremises a, chokepoints a, routes a,
+        unusedClaims a),
       withProposals := some (findings a .withProposals, alternatives a,
         (alternatives a).length == a.limit),
       schemeMatches := some (a.schemeMatches.map (matchResult a)),

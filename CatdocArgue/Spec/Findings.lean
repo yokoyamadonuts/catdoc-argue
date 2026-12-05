@@ -47,18 +47,39 @@ def Unnecessary (a : Argument) (c p : String) : Prop :=
   a.HasRole .document .conclusion c ∧ Reached a .document c ∧ a.HasRole .document .premise p ∧
     Reached (a.dropClaim p) .document c ∧ Relevant a p c
 
+/-- `y` を、資料の反論が前提か攻める先(`target` の主張)として、または資料の応答が前提か `aim` の主張として使う。 -/
+def Argument.UsedInDialogue (a : Argument) (y : String) : Prop :=
+  (∃ o ∈ a.objectionsIn .document, y ∈ o.premises ∨ o.target = .claim y) ∨
+    (∃ r ∈ a.repliesIn .document, y ∈ r.premises ∨ r.aim = .premise y)
+
 /-- どこにも使われない主張:資料の主張で、立場が論じる側、役割が前提か中間。役割が結論のどの主張にも関わらず、
-資料の反論と応答のどれも、前提、攻める先(`target` の主張)、応答の `aim` の主張として `x` を使っていない。 -/
+資料の反論と応答が使うどの主張にも関わらない(`x` 自身が使われるときも、`x` が支えをたどって応答の前提などに
+行き着くときも、使われているとする)。 -/
 def Unused (a : Argument) (x : String) : Prop :=
   (∃ cl ∈ a.claimsIn .document, cl.id = x ∧ cl.side = .proponent ∧
     (cl.role = .premise ∨ cl.role = .intermediate)) ∧
   (∀ c, a.HasRole .document .conclusion c → ¬ Relevant a x c) ∧
-  (∀ o ∈ a.objectionsIn .document, x ∉ o.premises ∧ o.target ≠ .claim x) ∧
-  (∀ r ∈ a.repliesIn .document, x ∉ r.premises ∧ r.aim ≠ .premise x)
+  (∀ y, a.UsedInDialogue y → ¬ Relevant a x y)
 
 /-- すべての経路が通る主張:資料の結論 `c` に資料の支えだけで届き、資料の中間の主張 `x` を除くと届かない。 -/
 def Chokepoint (a : Argument) (c x : String) : Prop :=
   a.HasRole .document .conclusion c ∧ Reached a .document c ∧ a.HasRole .document .intermediate x ∧
     ¬ Reached (a.dropClaim x) .document c
+
+/-- 経路の上にある:`x` は結論 `c` に関わり、ある開いた仮定の列のもとで届く(帰謬法の中の主張も入る)。 -/
+def OnRoute (a : Argument) (x c : String) : Prop :=
+  Relevant a x c ∧ ∃ Γ, Reach a .document x Γ
+
+/-- 経路が1本:資料の結論 `c` に届き、経路の上にある資料の中間の主張が、どれもすべての経路が通る主張である。 -/
+def SingleRoute (a : Argument) (c : String) : Prop :=
+  Reached a .document c ∧
+    ∀ x, a.HasRole .document .intermediate x → OnRoute a x c → Chokepoint a c x
+
+/-- 道をふさいでいる主張:`c` に届かず、`x` は `c` に関わる資料の主張で、役割が前提でも仮定でもなく、
+資料のどの支えの結論でもない。 -/
+def Blocking (a : Argument) (c x : String) : Prop :=
+  ¬ Reached a .document c ∧ Relevant a x c ∧
+    ∃ cl ∈ a.claimsIn .document, cl.id = x ∧ cl.role ≠ .premise ∧ cl.role ≠ .supposition ∧
+      ∀ s ∈ a.supportsIn .document, s.conclusion ≠ x
 
 end CatdocArgue

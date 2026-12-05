@@ -1,0 +1,79 @@
+{
+  "claims": [
+    {
+      "id": "p",
+      "text": "前提",
+      "role": "premise",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "§1"
+      }
+    },
+    {
+      "id": "m1",
+      "text": "中間1",
+      "role": "intermediate",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "§1"
+      }
+    },
+    {
+      "id": "m2",
+      "text": "中間2",
+      "role": "intermediate",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "§1"
+      }
+    },
+    {
+      "id": "c",
+      "text": "結論",
+      "role": "conclusion",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "§1"
+      }
+    }
+  ],
+  "supports": [
+    {
+      "id": "s1",
+      "premises": [
+        "p"
+      ],
+      "conclusion": "m1",
+      "origin": {
+        "kind": "document",
+        "location": "§1"
+      }
+    },
+    {
+      "id": "s2",
+      "premises": [
+        "m1"
+      ],
+      "conclusion": "m2",
+      "origin": {
+        "kind": "document",
+        "location": "§1"
+      }
+    },
+    {
+      "id": "s3",
+      "premises": [
+        "m2"
+      ],
+      "conclusion": "c",
+      "origin": {
+        "kind": "document",
+        "location": "§1"
+      }
+    }
+  ]
+}

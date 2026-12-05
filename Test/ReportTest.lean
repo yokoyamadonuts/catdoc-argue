@@ -16,7 +16,8 @@ def support (id : String) (premises : List String) (conclusion origin : String) 
   "{\"id\":\"" ++ id ++ "\",\"premises\":[" ++ ",".intercalate (premises.map fun p => "\"" ++ p ++ "\"") ++
     "],\"conclusion\":\"" ++ conclusion ++ "\",\"origin\":" ++ origin ++ "}"
 
-/-- `c2` is not needed, every route goes through `c4`, `c5` has no support in the document (a proposal gives one),
+/-- `c2` feeds only a proposal and `c7` only itself, so with `c5` they are unused in the document;
+the only route to `c9` goes through `c4`, `c5` has no support in the document (a proposal gives one),
 `c7` supports itself, `o3` is answered only by a proposal, `r2` attacks only the conclusion of `o4`,
 and the proposal `s7` gives another route to `c9`. -/
 def input : String :=
@@ -43,8 +44,10 @@ def expected : String :=
   "{" ++
   "\"derivations\":[" ++ ",".intercalate (["s1", "s2", "s3", "s7", "s8"].map unchecked) ++ "]," ++
   "\"document\":{\"chokepoints\":[{\"claim\":\"c4\",\"conclusion\":\"c9\"}],\"circular\":[\"c7\"]," ++
-  "\"conclusionOnlyReplies\":[\"r2\"],\"reached\":[\"c9\"],\"unansweredObjections\":[\"o3\"]," ++
-  "\"ungrounded\":[\"c5\"],\"unnecessaryPremises\":[{\"conclusion\":\"c9\",\"premise\":\"c2\"}]}," ++
+  "\"conclusionOnlyReplies\":[\"r2\"],\"reached\":[\"c9\"]," ++
+  "\"routes\":[{\"blockedBy\":[],\"conclusion\":\"c9\",\"reached\":true,\"singleRoute\":true}]," ++
+  "\"unansweredObjections\":[\"o3\"]," ++
+  "\"ungrounded\":[\"c5\"],\"unnecessaryPremises\":[],\"unusedClaims\":[\"c2\",\"c5\",\"c7\"]}," ++
   "\"errors\":[],\"schemeMatches\":[]," ++
   "\"withProposals\":{\"alternatives\":[{\"conclusion\":\"c9\",\"tree\":{\"from\":[{\"claim\":\"c1\"}]," ++
   "\"support\":\"s7\"}}],\"alternativesAtLimit\":false,\"circular\":[\"c7\"]," ++
@@ -59,7 +62,7 @@ def tests : List (String × Bool) := [
     "{\"derivations\":null,\"document\":null,\"errors\":[\"Claim 'c1' is defined more than once\"],\"schemeMatches\":null,\"withProposals\":null}"),
   ("report_empty", argueJson "{\"claims\":[],\"supports\":[]}" ==
     "{\"derivations\":[],\"document\":{\"chokepoints\":[],\"circular\":[],\"conclusionOnlyReplies\":[],\"reached\":[]," ++
-    "\"unansweredObjections\":[],\"ungrounded\":[],\"unnecessaryPremises\":[]},\"errors\":[],\"schemeMatches\":[]," ++
+    "\"routes\":[],\"unansweredObjections\":[],\"ungrounded\":[],\"unnecessaryPremises\":[],\"unusedClaims\":[]},\"errors\":[],\"schemeMatches\":[]," ++
     "\"withProposals\":" ++
     "{\"alternatives\":[],\"alternativesAtLimit\":false,\"circular\":[],\"conclusionOnlyReplies\":[]," ++
     "\"reached\":[],\"unansweredObjections\":[],\"ungrounded\":[]}}"),

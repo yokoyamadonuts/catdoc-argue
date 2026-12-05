@@ -54,6 +54,14 @@ import CatdocArgue
 #print axioms CatdocArgue.Modal.checkDerivation_open
 -- 計画3:支えの導出(Task 5)
 #print axioms CatdocArgue.support_checked_sound
+-- 計画4:関わる、どこにも使われない主張(Task 1)、結論ごとの経路の要約(Task 2)
+#print axioms CatdocArgue.relevant_iff
+#print axioms CatdocArgue.mem_unusedClaims_iff
+#print axioms CatdocArgue.unusedClaims_nodup
+#print axioms CatdocArgue.route_reached_iff
+#print axioms CatdocArgue.route_singleRoute_iff
+#print axioms CatdocArgue.route_mem_blockedBy_iff
+#print axioms CatdocArgue.routes_conclusions
 
 /-! 3つの固定の主張を、ライブラリの外でもう一度書く。ここの `example` は、定理の型とこの主張が
 定義の展開で一致するかを型検査する。`runBytes` とその定理を一緒に書き換えても、中身が変われば
