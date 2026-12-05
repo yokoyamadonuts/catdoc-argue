@@ -8,3 +8,6 @@ import CatdocArgue.Proofs.WellFormed
 import CatdocArgue.Spec.Reach
 import CatdocArgue.Verify.Reach
 import CatdocArgue.Proofs.Reach
+import CatdocArgue.Spec.Findings
+import CatdocArgue.Verify.Findings
+import CatdocArgue.Proofs.Findings

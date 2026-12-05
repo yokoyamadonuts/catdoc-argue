@@ -1,0 +1,29 @@
+import CatdocArgue.Spec.Reach
+
+/-! # 構造の抜け漏れの定義
+
+見方 `v` の要素だけで、次を述語として書く(計算は `Verify/Findings.lean`)。 -/
+
+namespace CatdocArgue
+
+/-- 根拠のない主張:見方の中の主張で、話し手が著者、役割が前提でも仮定でもなく、見方の中のどの支えの結論でもない。 -/
+def Ungrounded (a : Argument) (v : View) (c : String) : Prop :=
+  ∃ cl ∈ a.claimsIn v, cl.id = c ∧ cl.speaker = .author ∧ cl.role ≠ .premise ∧
+    cl.role ≠ .supposition ∧ ∀ s ∈ a.supportsIn v, s.conclusion ≠ c
+
+/-- `p` が、見方の中のある支えの前提で、`c` がその支えの結論。 -/
+def Edge (a : Argument) (v : View) (p c : String) : Prop :=
+  ∃ s ∈ a.supportsIn v, p ∈ s.premises ∧ s.conclusion = c
+
+/-- 論点先取:支えをたどって `c` 自身に戻る。 -/
+def Circular (a : Argument) (v : View) (c : String) : Prop := Relation.TransGen (Edge a v) c c
+
+/-- 応答のない反論:見方の中の反論で、認めた印がなく、見方の中のどの応答もそれに応答していない。 -/
+def Unanswered (a : Argument) (v : View) (o : String) : Prop :=
+  ∃ x ∈ a.objectionsIn v, x.id = o ∧ x.conceded = false ∧ ∀ r ∈ a.repliesIn v, r.objection ≠ o
+
+/-- 結論だけを攻める応答:見方の中の応答で、反論の前提にもつながりにも触れず、反論の結論だけを攻める。 -/
+def ConclusionOnly (a : Argument) (v : View) (r : String) : Prop :=
+  ∃ x ∈ a.repliesIn v, x.id = r ∧ x.aim = .conclusion
+
+end CatdocArgue
