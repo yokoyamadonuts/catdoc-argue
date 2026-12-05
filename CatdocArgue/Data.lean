@@ -1,11 +1,11 @@
 /-! # 入力のデータの型
 
-論文の論証を、主張(`Claim`)、支え(`Support`)、反論(`Objection`)、応答(`Reply`)で表す。
+資料の論証を、主張(`Claim`)、支え(`Support`)、反論(`Objection`)、応答(`Reply`)で表す。
 証明しやすいように、`List` と `String` だけで作る。主張、支え、反論、応答は ID(文字列)で指し合う。 -/
 
 namespace CatdocArgue
 
-/-- 主張の役割。`supposition` は、論文が主張せずに置くもの(帰謬法の仮定、場合分け、思考実験の設定)。 -/
+/-- 主張の役割。`supposition` は、資料が主張せずに置くもの(帰謬法の仮定、場合分け、思考実験の設定)。 -/
 inductive Role
   | premise
   | conclusion
@@ -13,15 +13,15 @@ inductive Role
   | supposition
   deriving Repr, DecidableEq
 
-/-- 主張の話し手。反論の前提は反論者の主張である。 -/
-inductive Speaker
-  | author
-  | objector
+/-- 主張の立場。資料が論じる側(`proponent`)か、それに反対する側(`opponent`)。反論の前提は反対する側の主張である。 -/
+inductive Side
+  | proponent
+  | opponent
   deriving Repr, DecidableEq
 
-/-- 出どころ。論文に書かれたもの(原文の位置つき)か、AI が提案したもの(理由つき)。 -/
+/-- 出どころ。資料に書かれたもの(原文の位置つき)か、AI が提案したもの(理由つき)。 -/
 inductive Origin
-  | paper (location : String)
+  | document (location : String)
   | proposed (reason : String)
   deriving Repr, DecidableEq
 
@@ -42,7 +42,9 @@ structure Claim where
   id : String
   text : String
   role : Role
-  speaker : Speaker
+  side : Side
+  /-- 話し手の名前(議事録の発言者など)。検査には使わない。 -/
+  speaker : Option String
   origin : Origin
   formula : Option String
   deriving Repr, DecidableEq
@@ -80,8 +82,8 @@ structure Argument where
   limit : Nat
   deriving Repr, DecidableEq
 
-def Origin.isPaper : Origin → Bool
-  | .paper _ => true
+def Origin.isDocument : Origin → Bool
+  | .document _ => true
   | .proposed _ => false
 
 end CatdocArgue

@@ -1,1 +1,1 @@
-{"claims":[{"id":"c1","text":"t","role":"axiom","speaker":"author","origin":{"kind":"paper","location":"§1"}}],"supports":[]}
+{"claims":[{"id":"c1","text":"t","role":"axiom","side":"proponent","origin":{"kind":"document","location":"§1"}}],"supports":[]}

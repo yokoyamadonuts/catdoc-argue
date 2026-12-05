@@ -4,9 +4,9 @@
       "id": "p1",
       "text": "前提1",
       "role": "premise",
-      "speaker": "author",
+      "side": "proponent",
       "origin": {
-        "kind": "paper",
+        "kind": "document",
         "location": "§1"
       }
     },
@@ -14,9 +14,9 @@
       "id": "p2",
       "text": "前提2",
       "role": "premise",
-      "speaker": "author",
+      "side": "proponent",
       "origin": {
-        "kind": "paper",
+        "kind": "document",
         "location": "§1"
       }
     },
@@ -24,9 +24,9 @@
       "id": "c",
       "text": "結論",
       "role": "conclusion",
-      "speaker": "author",
+      "side": "proponent",
       "origin": {
-        "kind": "paper",
+        "kind": "document",
         "location": "§2"
       }
     }
@@ -40,7 +40,7 @@
       "conclusion": "c",
       "origin": {
         "kind": "proposed",
-        "reason": "論文に書かれていないが、この前提から直接言える"
+        "reason": "資料に書かれていないが、この前提から直接言える"
       }
     },
     {
@@ -51,7 +51,7 @@
       "conclusion": "c",
       "origin": {
         "kind": "proposed",
-        "reason": "論文に書かれていないが、この前提から直接言える"
+        "reason": "資料に書かれていないが、この前提から直接言える"
       }
     }
   ],

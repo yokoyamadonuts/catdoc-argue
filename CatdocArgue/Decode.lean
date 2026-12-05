@@ -6,8 +6,8 @@ Errors name the path of the offending field, e.g. `claims[0].role: expected one 
 intermediate, supposition` or `supports: missing field`. Paths have no `$.` prefix; only the root itself
 is named `$` (`$: expected object`).
 
-Optional fields (`discharges`, `conceded`, `formula`, `objections`, `replies`, `limit`) take their default
-(`[]`, `false`, none, `[]`, `[]`, `20`) when absent or JSON `null`. `limit` must be an integer from 1 to 100
+Optional fields (`discharges`, `conceded`, `speaker`, `formula`, `objections`, `replies`, `limit`) take their
+default (`[]`, `false`, none, none, `[]`, `[]`, `20`) when absent or JSON `null`. `limit` must be an integer from 1 to 100
 written without a fraction or an exponent. Unknown keys are ignored. -/
 
 namespace CatdocArgue
@@ -86,18 +86,18 @@ private def role (path : String) (j : Json) : D Role := do
   | "supposition" => pure .supposition
   | _ => fail path "expected one of premise, conclusion, intermediate, supposition"
 
-private def speaker (path : String) (j : Json) : D Speaker := do
+private def side (path : String) (j : Json) : D Side := do
   match ← asStr path j with
-  | "author" => pure .author
-  | "objector" => pure .objector
-  | _ => fail path "expected one of author, objector"
+  | "proponent" => pure .proponent
+  | "opponent" => pure .opponent
+  | _ => fail path "expected one of proponent, opponent"
 
 private def origin (path : String) (j : Json) : D Origin := do
   let fs ← asObj path j
   match ← reqStr fs path "kind" with
-  | "paper" => pure (.paper (← reqStr fs path "location"))
+  | "document" => pure (.document (← reqStr fs path "location"))
   | "proposed" => pure (.proposed (← reqStr fs path "reason"))
-  | _ => fail (child path "kind") "expected one of paper, proposed"
+  | _ => fail (child path "kind") "expected one of document, proposed"
 
 private def target (path : String) (j : Json) : D Target := do
   let fs ← asObj path j
@@ -119,10 +119,13 @@ private def claim (path : String) (j : Json) : D Claim := do
   let formula ← match optField? fs "formula" with
     | none => pure none
     | some f => some <$> asStr (child path "formula") f
+  let speaker ← match optField? fs "speaker" with
+    | none => pure none
+    | some f => some <$> asStr (child path "speaker") f
   pure { id := ← reqStr fs path "id", text := ← reqStr fs path "text",
          role := ← role (child path "role") (← req fs path "role"),
-         speaker := ← speaker (child path "speaker") (← req fs path "speaker"),
-         origin := ← origin (child path "origin") (← req fs path "origin"), formula }
+         side := ← side (child path "side") (← req fs path "side"),
+         speaker, origin := ← origin (child path "origin") (← req fs path "origin"), formula }
 
 private def support (path : String) (j : Json) : D Support := do
   let fs ← asObj path j

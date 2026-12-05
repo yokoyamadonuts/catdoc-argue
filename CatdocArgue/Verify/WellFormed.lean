@@ -31,21 +31,21 @@ def refErrors (a : Argument) : List AError :=
     emitIf (r.objection ∉ a.objectionIds) (.undefinedObjection r.id r.objection))
 
 def locationErrors (a : Argument) : List AError :=
-  (a.claims.flatMap fun c => emitIf (c.origin = .paper "") (.missingLocation c.id)) ++
-  (a.supports.flatMap fun s => emitIf (s.origin = .paper "") (.missingLocation s.id)) ++
-  (a.objections.flatMap fun o => emitIf (o.origin = .paper "") (.missingLocation o.id)) ++
-  (a.replies.flatMap fun r => emitIf (r.origin = .paper "") (.missingLocation r.id))
+  (a.claims.flatMap fun c => emitIf (c.origin = .document "") (.missingLocation c.id)) ++
+  (a.supports.flatMap fun s => emitIf (s.origin = .document "") (.missingLocation s.id)) ++
+  (a.objections.flatMap fun o => emitIf (o.origin = .document "") (.missingLocation o.id)) ++
+  (a.replies.flatMap fun r => emitIf (r.origin = .document "") (.missingLocation r.id))
 
 def proposalErrors (a : Argument) : List AError :=
   (a.supports.flatMap fun s => s.claimRefs.flatMap fun i =>
-    emitIf (s.origin.isPaper ∧ i ∈ a.proposedClaimIds) (.paperRefersToProposal s.id i)) ++
+    emitIf (s.origin.isDocument ∧ i ∈ a.proposedClaimIds) (.documentRefersToProposal s.id i)) ++
   (a.objections.flatMap fun o =>
     (o.claimRefs.flatMap fun i =>
-      emitIf (o.origin.isPaper ∧ i ∈ a.proposedClaimIds) (.paperRefersToProposal o.id i)) ++
+      emitIf (o.origin.isDocument ∧ i ∈ a.proposedClaimIds) (.documentRefersToProposal o.id i)) ++
     (o.target.supports.flatMap fun i =>
-      emitIf (o.origin.isPaper ∧ i ∈ a.proposedSupportIds) (.paperRefersToProposal o.id i))) ++
+      emitIf (o.origin.isDocument ∧ i ∈ a.proposedSupportIds) (.documentRefersToProposal o.id i))) ++
   (a.replies.flatMap fun r => r.claimRefs.flatMap fun i =>
-    emitIf (r.origin.isPaper ∧ i ∈ a.proposedClaimIds) (.paperRefersToProposal r.id i))
+    emitIf (r.origin.isDocument ∧ i ∈ a.proposedClaimIds) (.documentRefersToProposal r.id i))
 
 def premiseErrors (a : Argument) : List AError :=
   a.supports.flatMap fun s => emitIf (s.premises = []) (.noPremises s.id)

@@ -4,9 +4,9 @@
       "id": "p",
       "text": "すべての出来事には原因がある",
       "role": "premise",
-      "speaker": "author",
+      "side": "proponent",
       "origin": {
-        "kind": "paper",
+        "kind": "document",
         "location": "§1"
       }
     },
@@ -14,9 +14,9 @@
       "id": "a",
       "text": "最初の原因がない",
       "role": "supposition",
-      "speaker": "author",
+      "side": "proponent",
       "origin": {
-        "kind": "paper",
+        "kind": "document",
         "location": "§2 ¶1"
       }
     },
@@ -24,9 +24,9 @@
       "id": "bot",
       "text": "原因の列が無限に続き、矛盾する",
       "role": "intermediate",
-      "speaker": "author",
+      "side": "proponent",
       "origin": {
-        "kind": "paper",
+        "kind": "document",
         "location": "§2 ¶2"
       }
     },
@@ -34,9 +34,9 @@
       "id": "notA",
       "text": "最初の原因がある",
       "role": "conclusion",
-      "speaker": "author",
+      "side": "proponent",
       "origin": {
-        "kind": "paper",
+        "kind": "document",
         "location": "§2 ¶3"
       }
     }
@@ -50,7 +50,7 @@
       ],
       "conclusion": "bot",
       "origin": {
-        "kind": "paper",
+        "kind": "document",
         "location": "§2 ¶2"
       }
     },
@@ -61,7 +61,7 @@
       ],
       "conclusion": "notA",
       "origin": {
-        "kind": "paper",
+        "kind": "document",
         "location": "§2 ¶3"
       },
       "discharges": [

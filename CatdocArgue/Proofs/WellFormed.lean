@@ -26,7 +26,7 @@ theorem mem_wellFormedErrors_iff (a : Argument) (e : AError) :
       Argument.aimErrors, Argument.suppositionErrors, Argument.Violates, List.mem_append,
       List.mem_flatMap, mem_emitIf, AError.duplicateId.injEq, AError.undefinedClaim.injEq,
       AError.undefinedSupport.injEq, AError.undefinedObjection.injEq, AError.missingLocation.injEq,
-      AError.paperRefersToProposal.injEq, AError.noPremises.injEq,
+      AError.documentRefersToProposal.injEq, AError.noPremises.injEq,
       AError.dischargesNonSupposition.injEq, AError.aimNotObjectionPremise.injEq,
       AError.tooManySuppositions.injEq, reduceCtorEq, and_false, exists_false, false_or, or_false]
   case duplicateId k i =>
@@ -69,7 +69,7 @@ theorem mem_wellFormedErrors_iff (a : Argument) (e : AError) :
       · exact .inl (.inl (.inr ⟨x, hx, h, rfl⟩))
       · exact .inl (.inr ⟨x, hx, h, rfl⟩)
       · exact .inr ⟨x, hx, h, rfl⟩
-  case paperRefersToProposal o i =>
+  case documentRefersToProposal o i =>
     constructor
     · rintro ((⟨x, hx, _, hi, ⟨hp, hq⟩, rfl, rfl⟩ |
           ⟨x, hx, ⟨_, hi, ⟨hp, hq⟩, rfl, rfl⟩ | ⟨_, hi, ⟨hp, hq⟩, rfl, rfl⟩⟩) |
@@ -132,13 +132,13 @@ theorem wellFormed_iff (a : Argument) : a.WellFormed ↔ ∀ e, ¬ a.Violates e 
       · exact w.support_location x hx h
       · exact w.objection_location x hx h
       · exact w.reply_location x hx h
-    case paperRefersToProposal o i =>
+    case documentRefersToProposal o i =>
       rcases hv with ⟨x, hx, -, hp, hi, hq⟩ | ⟨x, hx, -, hp, hi, hq⟩ | ⟨x, hx, -, hp, hi, hq⟩ |
         ⟨x, hx, -, hp, hi, hq⟩
-      · exact w.support_paper_refs x hx hp i hi hq
-      · exact w.objection_paper_claim_refs x hx hp i hi hq
-      · exact w.objection_paper_support_refs x hx hp i hi hq
-      · exact w.reply_paper_refs x hx hp i hi hq
+      · exact w.support_document_refs x hx hp i hi hq
+      · exact w.objection_document_claim_refs x hx hp i hi hq
+      · exact w.objection_document_support_refs x hx hp i hi hq
+      · exact w.reply_document_refs x hx hp i hi hq
     case noPremises s =>
       obtain ⟨x, hx, -, h⟩ := hv; exact w.premises_nonempty x hx h
     case dischargesNonSupposition s c =>
@@ -174,14 +174,14 @@ theorem wellFormed_iff (a : Argument) : a.WellFormed ↔ ∀ e, ¬ a.Violates e 
         h (.missingLocation x.id) (.inr (.inr (.inl ⟨x, hx, rfl, he⟩)))
       reply_location := fun x hx he =>
         h (.missingLocation x.id) (.inr (.inr (.inr ⟨x, hx, rfl, he⟩)))
-      support_paper_refs := fun x hx hp i hi hq =>
-        h (.paperRefersToProposal x.id i) (.inl ⟨x, hx, rfl, hp, hi, hq⟩)
-      objection_paper_claim_refs := fun x hx hp i hi hq =>
-        h (.paperRefersToProposal x.id i) (.inr (.inl ⟨x, hx, rfl, hp, hi, hq⟩))
-      objection_paper_support_refs := fun x hx hp i hi hq =>
-        h (.paperRefersToProposal x.id i) (.inr (.inr (.inl ⟨x, hx, rfl, hp, hi, hq⟩)))
-      reply_paper_refs := fun x hx hp i hi hq =>
-        h (.paperRefersToProposal x.id i) (.inr (.inr (.inr ⟨x, hx, rfl, hp, hi, hq⟩)))
+      support_document_refs := fun x hx hp i hi hq =>
+        h (.documentRefersToProposal x.id i) (.inl ⟨x, hx, rfl, hp, hi, hq⟩)
+      objection_document_claim_refs := fun x hx hp i hi hq =>
+        h (.documentRefersToProposal x.id i) (.inr (.inl ⟨x, hx, rfl, hp, hi, hq⟩))
+      objection_document_support_refs := fun x hx hp i hi hq =>
+        h (.documentRefersToProposal x.id i) (.inr (.inr (.inl ⟨x, hx, rfl, hp, hi, hq⟩)))
+      reply_document_refs := fun x hx hp i hi hq =>
+        h (.documentRefersToProposal x.id i) (.inr (.inr (.inr ⟨x, hx, rfl, hp, hi, hq⟩)))
       premises_nonempty := fun x hx he => h (.noPremises x.id) ⟨x, hx, rfl, he⟩
       discharges_suppositions := fun x hx c hc cl hcl hid => Classical.byContradiction fun hr =>
         h (.dischargesNonSupposition x.id c) ⟨x, hx, rfl, hc, cl, hcl, hid, hr⟩

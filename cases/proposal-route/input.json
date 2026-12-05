@@ -2,31 +2,31 @@
   "claims": [
     {
       "id": "p",
-      "text": "論文の前提",
+      "text": "資料の前提",
       "role": "premise",
-      "speaker": "author",
+      "side": "proponent",
       "origin": {
-        "kind": "paper",
+        "kind": "document",
         "location": "§1"
       }
     },
     {
       "id": "q",
-      "text": "論文のもう1つの前提",
+      "text": "資料のもう1つの前提",
       "role": "premise",
-      "speaker": "author",
+      "side": "proponent",
       "origin": {
-        "kind": "paper",
+        "kind": "document",
         "location": "§2"
       }
     },
     {
       "id": "c",
-      "text": "論文の結論",
+      "text": "資料の結論",
       "role": "conclusion",
-      "speaker": "author",
+      "side": "proponent",
       "origin": {
-        "kind": "paper",
+        "kind": "document",
         "location": "§3"
       }
     }
@@ -39,7 +39,7 @@
       ],
       "conclusion": "c",
       "origin": {
-        "kind": "paper",
+        "kind": "document",
         "location": "§3"
       }
     },
@@ -51,7 +51,7 @@
       "conclusion": "c",
       "origin": {
         "kind": "proposed",
-        "reason": "論文に書かれていないが、この前提から直接言える"
+        "reason": "資料に書かれていないが、この前提から直接言える"
       }
     }
   ]

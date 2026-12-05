@@ -42,11 +42,11 @@ def replyIds (a : Argument) : List String := a.replies.map (·.id)
 
 /-- AI が提案した主張の ID。 -/
 def proposedClaimIds (a : Argument) : List String :=
-  (a.claims.filter fun c => !c.origin.isPaper).map (·.id)
+  (a.claims.filter fun c => !c.origin.isDocument).map (·.id)
 
 /-- AI が提案した支えの ID。 -/
 def proposedSupportIds (a : Argument) : List String :=
-  (a.supports.filter fun s => !s.origin.isPaper).map (·.id)
+  (a.supports.filter fun s => !s.origin.isDocument).map (·.id)
 
 /-- 仮定の主張の数。 -/
 def suppositionCount (a : Argument) : Nat :=
@@ -55,8 +55,8 @@ def suppositionCount (a : Argument) : Nat :=
 /-- 検査を進めてよい入力。次のすべてを満たす。
 1. 4種の ID が、それぞれの種の中で重複しない(種をまたぐ重複は許す)。
 2. 支え、反論、応答が指す主張、支え、反論がある。
-3. 論文の要素の `location` が空でない。
-4. 論文の支え、反論、応答が、提案の主張と支えを指さない。
+3. 資料の要素の `location` が空でない。
+4. 資料の支え、反論、応答が、提案の主張と支えを指さない。
 5. 支えの前提が空でない。
 6. `discharges` の主張は、役割が仮定。
 7. 応答が反論の前提 `c` を攻めるなら、`c` はその反論の前提にある。
@@ -71,16 +71,16 @@ structure WellFormed (a : Argument) : Prop where
   objection_supports_defined : ∀ o ∈ a.objections, ∀ i ∈ o.target.supports, i ∈ a.supportIds
   reply_claims_defined : ∀ r ∈ a.replies, ∀ i ∈ r.claimRefs, i ∈ a.claimIds
   reply_objection_defined : ∀ r ∈ a.replies, r.objection ∈ a.objectionIds
-  claim_location : ∀ c ∈ a.claims, c.origin ≠ .paper ""
-  support_location : ∀ s ∈ a.supports, s.origin ≠ .paper ""
-  objection_location : ∀ o ∈ a.objections, o.origin ≠ .paper ""
-  reply_location : ∀ r ∈ a.replies, r.origin ≠ .paper ""
-  support_paper_refs : ∀ s ∈ a.supports, s.origin.isPaper → ∀ i ∈ s.claimRefs, i ∉ a.proposedClaimIds
-  objection_paper_claim_refs :
-    ∀ o ∈ a.objections, o.origin.isPaper → ∀ i ∈ o.claimRefs, i ∉ a.proposedClaimIds
-  objection_paper_support_refs :
-    ∀ o ∈ a.objections, o.origin.isPaper → ∀ i ∈ o.target.supports, i ∉ a.proposedSupportIds
-  reply_paper_refs : ∀ r ∈ a.replies, r.origin.isPaper → ∀ i ∈ r.claimRefs, i ∉ a.proposedClaimIds
+  claim_location : ∀ c ∈ a.claims, c.origin ≠ .document ""
+  support_location : ∀ s ∈ a.supports, s.origin ≠ .document ""
+  objection_location : ∀ o ∈ a.objections, o.origin ≠ .document ""
+  reply_location : ∀ r ∈ a.replies, r.origin ≠ .document ""
+  support_document_refs : ∀ s ∈ a.supports, s.origin.isDocument → ∀ i ∈ s.claimRefs, i ∉ a.proposedClaimIds
+  objection_document_claim_refs :
+    ∀ o ∈ a.objections, o.origin.isDocument → ∀ i ∈ o.claimRefs, i ∉ a.proposedClaimIds
+  objection_document_support_refs :
+    ∀ o ∈ a.objections, o.origin.isDocument → ∀ i ∈ o.target.supports, i ∉ a.proposedSupportIds
+  reply_document_refs : ∀ r ∈ a.replies, r.origin.isDocument → ∀ i ∈ r.claimRefs, i ∉ a.proposedClaimIds
   premises_nonempty : ∀ s ∈ a.supports, s.premises ≠ []
   discharges_suppositions :
     ∀ s ∈ a.supports, ∀ c ∈ s.discharges, ∀ cl ∈ a.claims, cl.id = c → cl.role = .supposition
@@ -100,16 +100,16 @@ def Violates (a : Argument) : AError → Prop
   | .undefinedSupport o i => i ∉ a.supportIds ∧ ∃ x ∈ a.objections, x.id = o ∧ i ∈ x.target.supports
   | .undefinedObjection o i => i ∉ a.objectionIds ∧ ∃ r ∈ a.replies, r.id = o ∧ r.objection = i
   | .missingLocation i =>
-    (∃ c ∈ a.claims, c.id = i ∧ c.origin = .paper "") ∨
-    (∃ s ∈ a.supports, s.id = i ∧ s.origin = .paper "") ∨
-    (∃ x ∈ a.objections, x.id = i ∧ x.origin = .paper "") ∨
-    (∃ r ∈ a.replies, r.id = i ∧ r.origin = .paper "")
-  | .paperRefersToProposal o i =>
-    (∃ s ∈ a.supports, s.id = o ∧ s.origin.isPaper ∧ i ∈ s.claimRefs ∧ i ∈ a.proposedClaimIds) ∨
-    (∃ x ∈ a.objections, x.id = o ∧ x.origin.isPaper ∧ i ∈ x.claimRefs ∧ i ∈ a.proposedClaimIds) ∨
-    (∃ x ∈ a.objections, x.id = o ∧ x.origin.isPaper ∧ i ∈ x.target.supports ∧
+    (∃ c ∈ a.claims, c.id = i ∧ c.origin = .document "") ∨
+    (∃ s ∈ a.supports, s.id = i ∧ s.origin = .document "") ∨
+    (∃ x ∈ a.objections, x.id = i ∧ x.origin = .document "") ∨
+    (∃ r ∈ a.replies, r.id = i ∧ r.origin = .document "")
+  | .documentRefersToProposal o i =>
+    (∃ s ∈ a.supports, s.id = o ∧ s.origin.isDocument ∧ i ∈ s.claimRefs ∧ i ∈ a.proposedClaimIds) ∨
+    (∃ x ∈ a.objections, x.id = o ∧ x.origin.isDocument ∧ i ∈ x.claimRefs ∧ i ∈ a.proposedClaimIds) ∨
+    (∃ x ∈ a.objections, x.id = o ∧ x.origin.isDocument ∧ i ∈ x.target.supports ∧
       i ∈ a.proposedSupportIds) ∨
-    (∃ r ∈ a.replies, r.id = o ∧ r.origin.isPaper ∧ i ∈ r.claimRefs ∧ i ∈ a.proposedClaimIds)
+    (∃ r ∈ a.replies, r.id = o ∧ r.origin.isDocument ∧ i ∈ r.claimRefs ∧ i ∈ a.proposedClaimIds)
   | .noPremises s => ∃ x ∈ a.supports, x.id = s ∧ x.premises = []
   | .dischargesNonSupposition s c =>
     ∃ x ∈ a.supports, x.id = s ∧ c ∈ x.discharges ∧

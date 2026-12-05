@@ -14,7 +14,7 @@ def firstOcc : List String → List String
 
 def ungrounded (a : Argument) (v : View) : List String :=
   firstOcc (((a.claimsIn v).filter fun cl =>
-    cl.speaker = .author ∧ cl.role ≠ .premise ∧ cl.role ≠ .supposition ∧
+    cl.side = .proponent ∧ cl.role ≠ .premise ∧ cl.role ≠ .supposition ∧
       ∀ s ∈ a.supportsIn v, s.conclusion ≠ cl.id).map (·.id))
 
 namespace Argument
@@ -53,24 +53,24 @@ def conclusionOnly (a : Argument) (v : View) : List String :=
 def Argument.idsWithRole (a : Argument) (v : View) (r : Role) : List String :=
   firstOcc (((a.claimsIn v).filter (·.role = r)).map (·.id))
 
-/-- 主張を1つずつ除いた論証の、論文の側の `reachSet`(主張ごとに1回だけ計算する)。 -/
+/-- 主張を1つずつ除いた論証の、資料の側の `reachSet`(主張ごとに1回だけ計算する)。 -/
 def Argument.dropReach (a : Argument) (xs : List String) : List (String × List (String × List String)) :=
-  xs.map fun x => (x, reachSet (a.dropClaim x) .paper)
+  xs.map fun x => (x, reachSet (a.dropClaim x) .document)
 
-/-- 論文の結論 `c` のうち届くものごとに、`drops` の主張 `x` で `keep` を満たすものを、`(c, x)` として並べる。 -/
+/-- 資料の結論 `c` のうち届くものごとに、`drops` の主張 `x` で `keep` を満たすものを、`(c, x)` として並べる。 -/
 def Argument.pairsByDrop (a : Argument) (drops : List (String × List (String × List String)))
     (keep : Bool → Bool) : List (String × String) :=
-  (a.idsWithRole .paper .conclusion).flatMap fun c =>
-    if reached a .paper c then
+  (a.idsWithRole .document .conclusion).flatMap fun c =>
+    if reached a .document c then
       (drops.filter fun d => keep (decide ((c, []) ∈ d.2))).map fun d => (c, d.1)
     else []
 
 /-- (結論, 前提)。結論の入力順、次に前提の入力順。 -/
 def unnecessaryPremises (a : Argument) : List (String × String) :=
-  a.pairsByDrop (a.dropReach (a.idsWithRole .paper .premise)) id
+  a.pairsByDrop (a.dropReach (a.idsWithRole .document .premise)) id
 
 /-- (結論, 主張)。結論の入力順、次に主張の入力順。 -/
 def chokepoints (a : Argument) : List (String × String) :=
-  a.pairsByDrop (a.dropReach (a.idsWithRole .paper .intermediate)) (!·)
+  a.pairsByDrop (a.dropReach (a.idsWithRole .document .intermediate)) (!·)
 
 end CatdocArgue

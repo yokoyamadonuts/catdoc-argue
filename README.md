@@ -1,6 +1,6 @@
 # catdoc-argue
 
-哲学の論文の論証(主張、支え、反論、応答)を JSON で受け取り、構造の抜け漏れを返す検査器を、Lean 4(`leanprover/lean4:v4.36.0`)で書き、その正しさを証明する。
+資料(論文、設計資料、議事録、議論のログなど)に書かれた論証を、主張、支え、反論、応答の JSON で受け取り、論理の構造と論証の抜け漏れを返す検査器を、Lean 4(`leanprover/lean4:v4.36.0`)で書き、その正しさを証明する。
 検査器は実行ファイル `catdoc-argue` として出す。catdoc の TS 版(category-doc-tool)が submodule で取り込み、子プロセスとして呼ぶ。
 作りは [catdoc-verified](https://github.com/yokoyamadonuts/catdoc-verified) と同じで、証明した関数と実際に動く関数が同じものであることを、CI で機械的に確かめる。
 
@@ -11,8 +11,10 @@
 論証を多圏として読む。主張が対象、支え「前提の列 → 結論」が生成元の射である。合成は、支えの前提の1つを、その前提を結論とする別の支えで置き換えること。
 AI が書くのは生成元の支えだけで、合成は検査器が作る。
 
-主張と支えには出どころがある。論文に書かれたもの(`origin.kind = "paper"`、原文の位置 `location` が要る)と、AI が提案したもの(`"proposed"`、理由 `reason` が要る)。
-検査は、論文に書かれたものだけを見る見方(`paper`)と、提案も含めて見る見方(`withProposals`)の2つで行い、結果を分けて返す。
+主張と支えには出どころがある。資料に書かれたもの(`origin.kind = "document"`、原文の位置 `location` が要る)と、AI が提案したもの(`"proposed"`、理由 `reason` が要る)。
+検査は、資料に書かれたものだけを見る見方(`document`)と、提案も含めて見る見方(`withProposals`)の2つで行い、結果を分けて返す。
+
+主張には立場がある。資料が論じる側(`proponent`)か、それに反対する側(`opponent`)か。反論の前提は反対する側の主張である。議事録の発言者のような話し手の名前(`speaker`)も書けるが、検査には使わない。
 
 「届く」(`Reached`)は、前提と仮定から支えを合成して主張に至り、途中で置いた仮定がすべて解消されていることをいう。
 `Reach a v c Γ`(仮定 `Γ` を開いたまま `c` に届く)は、次の3つの規則で閉じた関係のうち、いちばん小さいものとして定義する(`CatdocArgue/Spec/Reach.lean`)。
@@ -25,21 +27,21 @@ AI が書くのは生成元の支えだけで、合成は検査器が作る。
 
 ## 証明した定理
 
-名前空間は `CatdocArgue`。`v` は見方(`paper` か `withProposals`)。
+名前空間は `CatdocArgue`。`v` は見方(`document` か `withProposals`)。
 
 | 定理 | 言っていること |
 |---|---|
-| `wellFormedErrors_eq_nil_iff` | 入力の整い方の誤りが1つもないのは、入力が `Argument.WellFormed`(ID の重複がない、指す先がある、論文の要素に位置がある、論文の要素が提案を指さない、支えに前提がある、解消するのは仮定、応答が攻める前提は反論の前提、仮定は 16 個以下)を満たすとき、そのときに限る。 |
+| `wellFormedErrors_eq_nil_iff` | 入力の整い方の誤りが1つもないのは、入力が `Argument.WellFormed`(ID の重複がない、指す先がある、資料の要素に位置がある、資料の要素が提案を指さない、支えに前提がある、解消するのは仮定、応答が攻める前提は反論の前提、仮定は 16 個以下)を満たすとき、そのときに限る。 |
 | `wellFormedErrors_sound` | 返す誤りは、どれも、その誤りが指す違反(`Argument.Violates`)が入力にある。 |
 | `violates_not_wellFormed` | 違反が1つでもあれば、入力は整っていない。 |
 | `mem_reachSet_iff` | 計算した組 `(c, Γ)` は、ちょうど `Reach a v c Γ` を満たすもの。 |
 | `reached_iff` | `reached a v c = true` は、ちょうど `Reached a v c`。 |
-| `mem_ungrounded_iff` | 根拠のない主張として返すのは、ちょうど、話し手が著者で、役割が前提でも仮定でもなく、どの支えの結論でもない主張。 |
+| `mem_ungrounded_iff` | 根拠のない主張として返すのは、ちょうど、立場が論じる側で、役割が前提でも仮定でもなく、どの支えの結論でもない主張。 |
 | `mem_circular_iff` | 論点先取として返すのは、ちょうど、支えをたどって自分自身に戻る主張(`Relation.TransGen`)。 |
 | `mem_unanswered_iff` | 応答のない反論として返すのは、ちょうど、認めた印がなく、どの応答もない反論。 |
 | `mem_conclusionOnly_iff` | 結論だけを攻める応答として返すのは、ちょうど、攻める先が反論の結論である応答。 |
-| `mem_unnecessaryPremises_iff` | 要らない前提として返す組 `(c, p)` は、ちょうど、論文の結論 `c` に論文だけで届き、前提 `p` を除いてもなお届くもの。 |
-| `mem_chokepoints_iff` | すべての経路が通る主張として返す組 `(c, x)` は、ちょうど、論文の結論 `c` に論文だけで届き、中間の主張 `x` を除くと届かなくなるもの。 |
+| `mem_unnecessaryPremises_iff` | 要らない前提として返す組 `(c, p)` は、ちょうど、資料の結論 `c` に資料に書かれたものだけで届き、前提 `p` を除いてもなお届くもの。 |
+| `mem_chokepoints_iff` | すべての経路が通る主張として返す組 `(c, x)` は、ちょうど、資料の結論 `c` に資料に書かれたものだけで届き、中間の主張 `x` を除くと届かなくなるもの。 |
 | `alternatives_sound` | 別の経路として返す木は、どれも、提案も含めた見方で結論に届き(葉は前提か仮定、仮定はすべて解消、1本の道で同じ主張を2回使わない)、提案の支えを1つ以上使う。 |
 | `alternatives_complete` | 返した数が `limit` より少なければ、そのような木をすべて返している。 |
 | `alternatives_nodup` | 別の経路に重複はない。 |
@@ -79,8 +81,8 @@ CI(`.github/workflows/ci.yml`)の job は3つ。`lean`(1、3、4 と `lake test`
 ```json
 {
   "claims": [{"id": "c1", "text": "…", "role": "premise|conclusion|intermediate|supposition",
-              "speaker": "author|objector",
-              "origin": {"kind": "paper", "location": "§2 ¶3"} | {"kind": "proposed", "reason": "…"},
+              "side": "proponent|opponent", "speaker": "(任意。話し手の名前。検査には使わない)",
+              "origin": {"kind": "document", "location": "§2 ¶3"} | {"kind": "proposed", "reason": "…"},
               "formula": "(任意。今の版では読むだけで使わない)"}],
   "supports": [{"id": "s1", "premises": ["c1", "c2"], "conclusion": "c3", "discharges": ["c9"], "origin": {…}}],
   "objections": [{"id": "o1", "premises": ["c5"], "target": {"kind": "claim|support", "id": "…"},
@@ -92,18 +94,18 @@ CI(`.github/workflows/ci.yml`)の job は3つ。`lean`(1、3、4 と `lake test`
 }
 ```
 
-- `claims` と `supports` は必須。`objections`、`replies`、`discharges` は省略でき、既定は `[]`。`conceded` の既定は `false`。`formula` は省略できる。
+- `claims` と `supports` は必須。`objections`、`replies`、`discharges` は省略でき、既定は `[]`。`conceded` の既定は `false`。`speaker` と `formula` は省略できる。
 - `limit`(別の経路を返す上限)は省略でき、既定は 20。1 以上 100 以下の整数(小数点や指数のない字面)でなければ読めない入力とする。
 - 省略できる欄の `null` は、省略と同じ。知らないキーは無視する。
-- 仮定(`supposition`)は、帰謬法の「A と仮定する」、場合分け、思考実験の設定のように、論文が主張せずに置くもの。仮定を解消する支え(帰謬法で ¬A を結論する支えなど)は、その仮定を `discharges` に書く。
+- 仮定(`supposition`)は、帰謬法の「A と仮定する」、場合分け、思考実験の設定のように、資料が主張せずに置くもの。仮定を解消する支え(帰謬法で ¬A を結論する支えなど)は、その仮定を `discharges` に書く。
 
 ### 出力の形
 
 ```json
-{"errors":[],
- "paper":{"chokepoints":[{"claim":"c4","conclusion":"c9"}],"circular":["c7"],"conclusionOnlyReplies":["r2"],
-          "reached":["c9"],"unansweredObjections":["o3"],"ungrounded":["c5"],
-          "unnecessaryPremises":[{"conclusion":"c9","premise":"c2"}]},
+{"document":{"chokepoints":[{"claim":"c4","conclusion":"c9"}],"circular":["c7"],"conclusionOnlyReplies":["r2"],
+             "reached":["c9"],"unansweredObjections":["o3"],"ungrounded":["c5"],
+             "unnecessaryPremises":[{"conclusion":"c9","premise":"c2"}]},
+ "errors":[],
  "withProposals":{"alternatives":[{"conclusion":"c9","tree":{"from":[{"claim":"c1"}],"support":"s7"}}],
                   "alternativesAtLimit":false,"circular":["c7"],"conclusionOnlyReplies":["r2"],"reached":["c9"],
                   "unansweredObjections":[],"ungrounded":[]}}
@@ -111,7 +113,7 @@ CI(`.github/workflows/ci.yml`)の job は3つ。`lean`(1、3、4 と `lake test`
 
 (実際の出力は1行で、空白を入れない。)
 
-- `errors` が空でなければ、入力が整っていないので検査を進めず、`paper` と `withProposals` は `null`。
+- `errors` が空でなければ、入力が整っていないので検査を進めず、`document` と `withProposals` は `null`。
 - `reached` は、見方の中の結論の主張のうち、届くもの。
 - 木は、葉が `{"claim":"<id>"}`、節が `{"from":[<木>,...],"support":"<id>"}`。`from` は支えの前提の順。
 - `alternativesAtLimit` は、別の経路の数が `limit` に等しいとき `true`(打ち切ったかもしれない)。
@@ -130,8 +132,8 @@ CI(`.github/workflows/ci.yml`)の job は3つ。`lean`(1、3、4 と `lake test`
 | `undefinedClaim o i` | `'{o}' refers to undefined claim '{i}'` |
 | `undefinedSupport o i` | `'{o}' refers to undefined support '{i}'` |
 | `undefinedObjection o i` | `'{o}' refers to undefined objection '{i}'` |
-| `missingLocation i` | `'{i}' comes from the paper but has an empty location` |
-| `paperRefersToProposal o i` | `'{o}' comes from the paper but refers to the proposal '{i}'` |
+| `missingLocation i` | `'{i}' comes from the document but has an empty location` |
+| `documentRefersToProposal o i` | `'{o}' comes from the document but refers to the proposal '{i}'` |
 | `noPremises s` | `Support '{s}' has no premises` |
 | `dischargesNonSupposition s c` | `Support '{s}' discharges '{c}', which is not a supposition` |
 | `aimNotObjectionPremise r c` | `Reply '{r}' aims at '{c}', which is not a premise of its objection` |

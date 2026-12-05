@@ -14,15 +14,15 @@ import CatdocArgue.Data
 
 namespace CatdocArgue
 
-/-- 論文に書かれたものだけを見るか、AI の提案も含めて見るか。 -/
+/-- 資料に書かれたものだけを見るか、AI の提案も含めて見るか。 -/
 inductive View
-  | paper
+  | document
   | withProposals
   deriving Repr, DecidableEq
 
-/-- 見方 `v` で使う要素か。`paper` なら出どころが論文のものだけ。 -/
+/-- 見方 `v` で使う要素か。`document` なら出どころが資料のものだけ。 -/
 def Origin.inView (o : Origin) : View → Bool
-  | .paper => o.isPaper
+  | .document => o.isDocument
   | .withProposals => true
 
 namespace Argument

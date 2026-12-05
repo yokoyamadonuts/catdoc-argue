@@ -7,25 +7,25 @@ namespace Test.TreeTest
 open CatdocArgue Test.Build
 
 def basic : Argument :=
-  mk [pc "p" .premise, pc "q" .premise, pc "c" .conclusion] [ps "s1" ["p"] "c", qs "s9" ["q"] "c"]
+  mk [dc "p" .premise, dc "q" .premise, dc "c" .conclusion] [ds "s1" ["p"] "c", qs "s9" ["q"] "c"]
 
-/-- The paper alone does not reach `c`; the proposal does. -/
+/-- The document alone does not reach `c`; the proposal does. -/
 def onlyByProposal : Argument :=
-  mk [pc "p" .premise, pc "q" .premise, pc "m" .intermediate, pc "c" .conclusion]
-    [ps "s1" ["p", "m"] "c", qs "s9" ["q"] "m"]
+  mk [dc "p" .premise, dc "q" .premise, dc "m" .intermediate, dc "c" .conclusion]
+    [ds "s1" ["p", "m"] "c", qs "s9" ["q"] "m"]
 
 /-- A cycle `c → m → c` (through a proposal) next to `s9` (Review Focus 1). -/
 def withCycle : Argument :=
-  mk [pc "p" .premise, pc "q" .premise, pc "m" .intermediate, pc "c" .conclusion]
-    [qs "s9" ["q"] "c", ps "s2" ["c"] "m", qs "s3" ["m"] "c"]
+  mk [dc "p" .premise, dc "q" .premise, dc "m" .intermediate, dc "c" .conclusion]
+    [qs "s9" ["q"] "c", ds "s2" ["c"] "m", qs "s3" ["m"] "c"]
 
 /-- A reductio through a proposed step: the supposition is discharged above it. -/
 def reductio : Argument :=
-  mk [pc "p" .premise, pc "a" .supposition, pc "bot" .intermediate, pc "notA" .conclusion]
-    [qs "s1" ["a", "p"] "bot", ps "s2" ["bot"] "notA" ["a"]]
+  mk [dc "p" .premise, dc "a" .supposition, dc "bot" .intermediate, dc "notA" .conclusion]
+    [qs "s1" ["a", "p"] "bot", ds "s2" ["bot"] "notA" ["a"]]
 
 def three (limit : Nat) : Argument :=
-  mk [pc "p1" .premise, pc "p2" .premise, pc "p3" .premise, pc "c" .conclusion]
+  mk [dc "p1" .premise, dc "p2" .premise, dc "p3" .premise, dc "c" .conclusion]
     [qs "s1" ["p1"] "c", qs "s2" ["p2"] "c", qs "s3" ["p3"] "c"] (limit := limit)
 
 def tests : List (String × Bool) := [

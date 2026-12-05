@@ -12,7 +12,7 @@ inductive AError
   | undefinedSupport (owner id : String)
   | undefinedObjection (owner id : String)
   | missingLocation (id : String)
-  | paperRefersToProposal (owner id : String)
+  | documentRefersToProposal (owner id : String)
   | noPremises (support : String)
   | dischargesNonSupposition (support claim : String)
   | aimNotObjectionPremise (reply claim : String)
@@ -24,8 +24,8 @@ def AError.message : AError → String
   | .undefinedClaim o i => s!"'{o}' refers to undefined claim '{i}'"
   | .undefinedSupport o i => s!"'{o}' refers to undefined support '{i}'"
   | .undefinedObjection o i => s!"'{o}' refers to undefined objection '{i}'"
-  | .missingLocation i => s!"'{i}' comes from the paper but has an empty location"
-  | .paperRefersToProposal o i => s!"'{o}' comes from the paper but refers to the proposal '{i}'"
+  | .missingLocation i => s!"'{i}' comes from the document but has an empty location"
+  | .documentRefersToProposal o i => s!"'{o}' comes from the document but refers to the proposal '{i}'"
   | .noPremises s => s!"Support '{s}' has no premises"
   | .dischargesNonSupposition s c => s!"Support '{s}' discharges '{c}', which is not a supposition"
   | .aimNotObjectionPremise r c => s!"Reply '{r}' aims at '{c}', which is not a premise of its objection"

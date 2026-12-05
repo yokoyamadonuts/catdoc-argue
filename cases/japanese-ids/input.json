@@ -4,9 +4,9 @@
       "id": "前提・知識",
       "text": "知識は正当化された真なる信念である",
       "role": "premise",
-      "speaker": "author",
+      "side": "proponent",
       "origin": {
-        "kind": "paper",
+        "kind": "document",
         "location": "第1節 第2段落"
       }
     },
@@ -14,9 +14,9 @@
       "id": "前提・反例",
       "text": "ゲティアの例では、正当化された真なる信念が知識でない",
       "role": "premise",
-      "speaker": "author",
+      "side": "proponent",
       "origin": {
-        "kind": "paper",
+        "kind": "document",
         "location": "第2節"
       }
     },
@@ -24,9 +24,9 @@
       "id": "中間・不足",
       "text": "正当化と真理だけでは知識に足りない",
       "role": "intermediate",
-      "speaker": "author",
+      "side": "proponent",
       "origin": {
-        "kind": "paper",
+        "kind": "document",
         "location": "第3節"
       }
     },
@@ -34,9 +34,9 @@
       "id": "結論",
       "text": "知識の分析には第4の条件が要る",
       "role": "conclusion",
-      "speaker": "author",
+      "side": "proponent",
       "origin": {
-        "kind": "paper",
+        "kind": "document",
         "location": "第4節"
       }
     },
@@ -44,9 +44,9 @@
       "id": "反論者・信頼性",
       "text": "信頼できる過程で作られた信念なら知識である",
       "role": "intermediate",
-      "speaker": "objector",
+      "side": "opponent",
       "origin": {
-        "kind": "paper",
+        "kind": "document",
         "location": "第5節"
       }
     }
@@ -59,7 +59,7 @@
       ],
       "conclusion": "中間・不足",
       "origin": {
-        "kind": "paper",
+        "kind": "document",
         "location": "第3節"
       }
     },
@@ -70,7 +70,7 @@
       ],
       "conclusion": "結論",
       "origin": {
-        "kind": "paper",
+        "kind": "document",
         "location": "第4節"
       }
     },
@@ -83,7 +83,7 @@
       "conclusion": "結論",
       "origin": {
         "kind": "proposed",
-        "reason": "論文に書かれていないが、この前提から直接言える"
+        "reason": "資料に書かれていないが、この前提から直接言える"
       }
     }
   ],
@@ -98,7 +98,7 @@
         "id": "支え②"
       },
       "origin": {
-        "kind": "paper",
+        "kind": "document",
         "location": "第5節"
       }
     }
@@ -114,7 +114,7 @@
         "kind": "conclusion"
       },
       "origin": {
-        "kind": "paper",
+        "kind": "document",
         "location": "第6節"
       }
     }

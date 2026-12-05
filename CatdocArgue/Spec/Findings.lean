@@ -6,9 +6,9 @@ import CatdocArgue.Spec.Reach
 
 namespace CatdocArgue
 
-/-- 根拠のない主張:見方の中の主張で、話し手が著者、役割が前提でも仮定でもなく、見方の中のどの支えの結論でもない。 -/
+/-- 根拠のない主張:見方の中の主張で、立場が論じる側、役割が前提でも仮定でもなく、見方の中のどの支えの結論でもない。 -/
 def Ungrounded (a : Argument) (v : View) (c : String) : Prop :=
-  ∃ cl ∈ a.claimsIn v, cl.id = c ∧ cl.speaker = .author ∧ cl.role ≠ .premise ∧
+  ∃ cl ∈ a.claimsIn v, cl.id = c ∧ cl.side = .proponent ∧ cl.role ≠ .premise ∧
     cl.role ≠ .supposition ∧ ∀ s ∈ a.supportsIn v, s.conclusion ≠ c
 
 /-- `p` が、見方の中のある支えの前提で、`c` がその支えの結論。 -/
@@ -34,14 +34,14 @@ def Argument.dropClaim (a : Argument) (x : String) : Argument :=
 def Argument.HasRole (a : Argument) (v : View) (r : Role) (c : String) : Prop :=
   ∃ cl ∈ a.claimsIn v, cl.id = c ∧ cl.role = r
 
-/-- 要らない前提:論文の結論 `c` に論文の支えだけで届き、論文の前提 `p` を除いても、なお届く。 -/
+/-- 要らない前提:資料の結論 `c` に資料の支えだけで届き、資料の前提 `p` を除いても、なお届く。 -/
 def Unnecessary (a : Argument) (c p : String) : Prop :=
-  a.HasRole .paper .conclusion c ∧ Reached a .paper c ∧ a.HasRole .paper .premise p ∧
-    Reached (a.dropClaim p) .paper c
+  a.HasRole .document .conclusion c ∧ Reached a .document c ∧ a.HasRole .document .premise p ∧
+    Reached (a.dropClaim p) .document c
 
-/-- すべての経路が通る主張:論文の結論 `c` に論文の支えだけで届き、論文の中間の主張 `x` を除くと届かない。 -/
+/-- すべての経路が通る主張:資料の結論 `c` に資料の支えだけで届き、資料の中間の主張 `x` を除くと届かない。 -/
 def Chokepoint (a : Argument) (c x : String) : Prop :=
-  a.HasRole .paper .conclusion c ∧ Reached a .paper c ∧ a.HasRole .paper .intermediate x ∧
-    ¬ Reached (a.dropClaim x) .paper c
+  a.HasRole .document .conclusion c ∧ Reached a .document c ∧ a.HasRole .document .intermediate x ∧
+    ¬ Reached (a.dropClaim x) .document c
 
 end CatdocArgue

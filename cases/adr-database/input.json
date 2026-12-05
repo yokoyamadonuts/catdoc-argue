@@ -1,0 +1,170 @@
+{
+  "claims": [
+    {
+      "id": "ctx-consistency",
+      "text": "注文と在庫の更新は1つのトランザクションで一貫させる必要がある",
+      "role": "premise",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "Context ¶1"
+      }
+    },
+    {
+      "id": "ctx-experience",
+      "text": "チームに PostgreSQL の運用経験がある",
+      "role": "premise",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "Context ¶2"
+      }
+    },
+    {
+      "id": "ctx-flexible",
+      "text": "商品の属性は種類ごとに違い、柔軟なスキーマが要る",
+      "role": "premise",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "Context ¶3"
+      }
+    },
+    {
+      "id": "rdb-fits",
+      "text": "関係データベースが要件に合う",
+      "role": "intermediate",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "Decision ¶1"
+      }
+    },
+    {
+      "id": "decision",
+      "text": "データベースに PostgreSQL を採用する",
+      "role": "conclusion",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "Decision ¶2"
+      }
+    },
+    {
+      "id": "migration-2w",
+      "text": "既存データの移行は2週間で終わる",
+      "role": "intermediate",
+      "side": "proponent",
+      "origin": {
+        "kind": "document",
+        "location": "Consequences ¶1"
+      }
+    },
+    {
+      "id": "cost-high",
+      "text": "マネージドの PostgreSQL は月額の費用が高い",
+      "role": "intermediate",
+      "side": "opponent",
+      "origin": {
+        "kind": "document",
+        "location": "Alternatives ¶1"
+      },
+      "speaker": "インフラ担当"
+    },
+    {
+      "id": "write-scale",
+      "text": "書き込みが増えると水平に伸ばしにくい",
+      "role": "intermediate",
+      "side": "opponent",
+      "origin": {
+        "kind": "document",
+        "location": "Alternatives ¶2"
+      },
+      "speaker": "インフラ担当"
+    }
+  ],
+  "supports": [
+    {
+      "id": "why-rdb",
+      "premises": [
+        "ctx-consistency"
+      ],
+      "conclusion": "rdb-fits",
+      "origin": {
+        "kind": "document",
+        "location": "Decision ¶1"
+      }
+    },
+    {
+      "id": "why-pg",
+      "premises": [
+        "rdb-fits",
+        "ctx-experience"
+      ],
+      "conclusion": "decision",
+      "origin": {
+        "kind": "document",
+        "location": "Decision ¶2"
+      }
+    },
+    {
+      "id": "jsonb",
+      "premises": [
+        "ctx-consistency",
+        "ctx-flexible"
+      ],
+      "conclusion": "decision",
+      "origin": {
+        "kind": "proposed",
+        "reason": "JSONB の列で柔軟なスキーマにも応えられることが、Context ¶3 から言える"
+      }
+    }
+  ],
+  "objections": [
+    {
+      "id": "obj-cost",
+      "premises": [
+        "cost-high"
+      ],
+      "target": {
+        "kind": "claim",
+        "id": "decision"
+      },
+      "origin": {
+        "kind": "document",
+        "location": "Alternatives ¶1"
+      }
+    },
+    {
+      "id": "obj-scale",
+      "premises": [
+        "write-scale"
+      ],
+      "target": {
+        "kind": "support",
+        "id": "why-pg"
+      },
+      "origin": {
+        "kind": "document",
+        "location": "Alternatives ¶2"
+      }
+    }
+  ],
+  "replies": [
+    {
+      "id": "rep-cost",
+      "premises": [
+        "ctx-experience"
+      ],
+      "objection": "obj-cost",
+      "aim": {
+        "kind": "premise",
+        "claim": "cost-high"
+      },
+      "origin": {
+        "kind": "document",
+        "location": "Alternatives ¶3"
+      }
+    }
+  ]
+}

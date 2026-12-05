@@ -20,7 +20,7 @@ def encodeFindings (f : Findings) (extra : List (String × Json)) : Json :=
     ("conclusionOnlyReplies", strArr f.conclusionOnly),
     ("reached", strArr f.reached)] ++ extra)
 
-def encodePaper : Findings × List (String × String) × List (String × String) → Json
+def encodeDocument : Findings × List (String × String) × List (String × String) → Json
   | (f, unnecessary, choke) => encodeFindings f [
     ("unnecessaryPremises", .arr (unnecessary.map fun (c, p) =>
       Json.mkObj [("conclusion", .str c), ("premise", .str p)]).toArray),
@@ -33,11 +33,11 @@ def encodeWithProposals : Findings × List (String × Tree) × Bool → Json
       Json.mkObj [("conclusion", .str c), ("tree", encodeTree t)]).toArray),
     ("alternativesAtLimit", .bool atLimit)]
 
-/-- `{"errors":[...],"paper":...,"withProposals":...}`, compressed. -/
+/-- `{"errors":[...],"document":...,"withProposals":...}`, compressed. -/
 def encodeReport (r : Report) : String :=
   (Json.mkObj [
     ("errors", .arr (r.errors.map fun e => Json.str e.message).toArray),
-    ("paper", match r.paper with | some p => encodePaper p | none => .null),
+    ("document", match r.document with | some p => encodeDocument p | none => .null),
     ("withProposals", match r.withProposals with | some w => encodeWithProposals w | none => .null)]).compress
 
 /-- `{"error":"<reason>"}`, compressed: the output when the input cannot be read. -/
