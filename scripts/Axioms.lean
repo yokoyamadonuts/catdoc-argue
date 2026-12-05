@@ -45,6 +45,13 @@ import CatdocArgue
 #print axioms CatdocArgue.matchErrors_sound
 #print axioms CatdocArgue.mem_missingRoles_iff
 #print axioms CatdocArgue.mem_missingArrows_iff
+-- 計画3:様相述語論理の導出の検査(Task 1、2、4)
+#print axioms CatdocArgue.Modal.Formula.alphaEq_iff
+#print axioms CatdocArgue.Modal.holds_alphaEq
+#print axioms CatdocArgue.Modal.holds_instantiate
+#print axioms CatdocArgue.Modal.holds_update_fresh
+#print axioms CatdocArgue.Modal.checkDerivation_sound
+#print axioms CatdocArgue.Modal.checkDerivation_open
 
 /-! 3つの固定の主張を、ライブラリの外でもう一度書く。ここの `example` は、定理の型とこの主張が
 定義の展開で一致するかを型検査する。`runBytes` とその定理を一緒に書き換えても、中身が変われば
