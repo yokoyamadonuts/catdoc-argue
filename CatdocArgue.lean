@@ -11,3 +11,6 @@ import CatdocArgue.Proofs.Reach
 import CatdocArgue.Spec.Findings
 import CatdocArgue.Verify.Findings
 import CatdocArgue.Proofs.Findings
+import CatdocArgue.Spec.Tree
+import CatdocArgue.Verify.Tree
+import CatdocArgue.Proofs.Tree

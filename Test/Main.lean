@@ -5,11 +5,13 @@ import Test.ErrorTest
 import Test.WellFormedTest
 import Test.ReachTest
 import Test.FindingsTest
+import Test.TreeTest
 
 def main : IO UInt32 := do
   let results := (← Test.JsonTest.all) ++ (← Test.DecodeTest.all) ++
     (← Test.ErrorTest.all) ++ (← Test.WellFormedTest.all) ++
-    (← Test.ReachTest.all) ++ (← Test.FindingsTest.all)
+    (← Test.ReachTest.all) ++ (← Test.FindingsTest.all) ++
+    (← Test.TreeTest.all)
   let failed := results.filter (fun (_, ok) => !ok)
   for (n, ok) in results do
     IO.println s!"{if ok then "PASS" else "FAIL"} {n}"
